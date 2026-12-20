@@ -36,7 +36,7 @@ const store = useCheckStore()
 
     <footer class="no-print mt-12 border-t border-line pt-6 text-xs leading-relaxed text-ink-soft">
       <p>只檢查首頁與 robots.txt、llms.txt、sitemap 等公開檔案；不存網址、不存結果、不需要登入。</p>
-      <p class="mt-1">檢查結果是規則判斷，不代表 AI 一定會推薦或不推薦你。MVP 作品，2026。</p>
+      <p class="mt-1">檢查結果是規則判斷，不代表 AI 一定會推薦或不推薦你。© 2026 范綱栓，保留所有權利。</p>
     </footer>
   </div>
 </template>
