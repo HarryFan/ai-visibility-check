@@ -72,7 +72,7 @@ async function copyReport() {
               <span class="text-ink-soft">色條長度＝該項配分</span>
             </p>
           </div>
-          <p v-if="report.truncated" class="mt-3 text-[13px] text-ink-soft">首頁檔案很大，只讀了前 1.5 MB。</p>
+          <p v-if="report.truncated" class="mt-3 text-[13px] text-ink-soft">網頁檔案很大，只讀了前 1.5 MB。</p>
         </div>
       </div>
 
@@ -88,7 +88,7 @@ async function copyReport() {
 
       <!-- 其他項目 -->
       <div>
-        <h2 class="mb-3 text-[20px] font-bold">其他檢查項目</h2>
+        <h2 class="mb-3 text-[20px] font-bold">{{ top.length ? '其他檢查項目' : '全部檢查項目' }}</h2>
         <div class="overflow-hidden rounded-lg border border-line bg-surface">
           <CheckItem v-for="c in others" :key="c.id" :check="c" />
         </div>

@@ -66,7 +66,7 @@ function submit() {
       </span>
     </div>
     <p id="url-help" class="mt-2 min-h-6 text-[13px]" :class="message ? 'font-medium text-fail' : 'text-ink-soft'" role="status">
-      {{ message || '只讀首頁與 robots.txt 等公開檔案，不會存你的網址。' }}
+      {{ message || '只讀你輸入的這一頁與 robots.txt 等公開檔案，不會存你的網址。' }}
     </p>
   </form>
 </template>

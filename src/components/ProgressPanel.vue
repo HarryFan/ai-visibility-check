@@ -30,7 +30,7 @@ const items = computed(() =>
       <h2 class="mb-1 text-[20px] font-bold leading-snug">
         {{ store.phase === 'checking' ? '正在讀取網站…' : '整理檢查結果…' }}
       </h2>
-      <p class="mb-5 text-[13px] text-ink-soft">讀取首頁、robots.txt、llms.txt 與網站地圖，通常 5～15 秒。</p>
+      <p class="mb-5 text-[13px] text-ink-soft">讀取網頁、robots.txt、llms.txt 與網站地圖，通常 5～15 秒。</p>
       <ul class="grid gap-x-8 sm:grid-cols-2">
         <li
           v-for="item in items"
