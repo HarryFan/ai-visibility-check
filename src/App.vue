@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { CHECK_LABELS, CHECK_ORDER } from '../shared/analyze'
 import { useCheckStore } from './stores/check'
 import UrlForm from './components/UrlForm.vue'
 import DemoPicker from './components/DemoPicker.vue'
@@ -7,36 +8,63 @@ import ErrorPanel from './components/ErrorPanel.vue'
 import ReportView from './components/ReportView.vue'
 
 const store = useCheckStore()
+const groups = [
+  { title: 'AI 進不進得來', ids: ['robots', 'noJsText', 'sitemap', 'llmsTxt'] },
+  { title: 'AI 讀不讀得懂', ids: ['title', 'description', 'headings', 'lang'] },
+  { title: 'AI 認不認得出你', ids: ['jsonLd', 'canonical', 'openGraph'] },
+] as const
 </script>
 
 <template>
-  <div class="mx-auto max-w-3xl px-4 py-8 sm:py-14">
-    <header class="mb-8">
-      <p class="mb-3 inline-flex items-center gap-2 rounded-full bg-ink px-3 py-1 text-xs font-bold tracking-wide text-sun">
-        AI 搜尋能見度健檢
-      </p>
-      <h1 class="text-4xl font-black leading-tight sm:text-5xl">AI 看得到你嗎？</h1>
-      <p class="mt-3 text-lg leading-relaxed text-ink-soft">
-        輸入網址，一分鐘看懂 ChatGPT、Gemini、Perplexity 這類 AI 搜尋讀不讀得懂你的網站，以及先改哪三件事。
-      </p>
+  <div class="min-h-screen">
+    <header class="no-print border-b border-line bg-surface">
+      <div class="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:px-6">
+        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+          <rect x="1" y="3" width="20" height="16" rx="3" fill="none" stroke="#14213d" stroke-width="1.8" />
+          <path d="M1 8h20" stroke="#14213d" stroke-width="1.8" />
+          <circle cx="11" cy="13.5" r="2.6" fill="#2f4bdb" />
+        </svg>
+        <span class="text-[15px] font-bold">AI 看得到你嗎？</span>
+        <span class="hidden text-[13px] text-ink-soft sm:inline">網站 AI 搜尋能見度健檢</span>
+      </div>
     </header>
 
-    <main class="space-y-6">
-      <div class="space-y-5 rounded-2xl border border-line bg-card p-5 sm:p-6 no-print">
-        <UrlForm />
-        <div class="border-t border-line pt-4">
-          <DemoPicker />
-        </div>
-      </div>
+    <main class="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
+      <section class="no-print max-w-[720px] pb-8 pt-10 sm:pt-16">
+        <h1 class="text-[30px] font-extrabold leading-[1.15] tracking-tight sm:text-[40px]">AI 看得到你嗎？</h1>
+        <p class="mt-3 max-w-[60ch] text-[16px] leading-relaxed text-ink-soft">
+          貼上網址，一分鐘看懂 ChatGPT、Gemini、Perplexity 這類 AI 搜尋讀不讀得懂你的網站，以及先改哪三件事。
+        </p>
+        <div class="mt-7"><UrlForm /></div>
+        <div class="mt-1"><DemoPicker /></div>
+      </section>
 
-      <ProgressPanel v-if="store.phase === 'checking' || store.phase === 'revealing'" :key="store.url" />
-      <ErrorPanel v-else-if="store.phase === 'error'" />
-      <ReportView v-else-if="store.phase === 'done' && store.report" />
+      <div class="space-y-6">
+        <ProgressPanel v-if="store.phase === 'checking' || store.phase === 'revealing'" :key="store.url" class="max-w-[880px]" />
+        <ErrorPanel v-else-if="store.phase === 'error'" class="max-w-[880px]" />
+        <ReportView v-else-if="store.phase === 'done' && store.report" />
+
+        <!-- 還沒檢查時：說明會檢查什麼 -->
+        <section v-else class="no-print rounded-lg border border-line bg-surface p-5 sm:p-6">
+          <h2 class="text-[17px] font-bold">會檢查這 {{ CHECK_ORDER.length }} 項</h2>
+          <p class="mt-1 text-[14px] text-ink-soft">只讀公開的首頁與設定檔，不需要登入，也不用裝任何東西。</p>
+          <div class="mt-5 grid gap-6 sm:grid-cols-3">
+            <div v-for="g in groups" :key="g.title">
+              <h3 class="border-b border-line pb-2 text-[14px] font-bold">{{ g.title }}</h3>
+              <ul class="mt-2 space-y-1.5 text-[14px] text-ink-soft">
+                <li v-for="id in g.ids" :key="id">{{ CHECK_LABELS[id] }}</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </div>
     </main>
 
-    <footer class="no-print mt-12 border-t border-line pt-6 text-xs leading-relaxed text-ink-soft">
-      <p>只檢查首頁與 robots.txt、llms.txt、sitemap 等公開檔案；不存網址、不存結果、不需要登入。</p>
-      <p class="mt-1">檢查結果是規則判斷，不代表 AI 一定會推薦或不推薦你。© 2026 范綱栓，保留所有權利。</p>
+    <footer class="no-print border-t border-line bg-surface">
+      <div class="mx-auto max-w-6xl px-4 py-6 text-[13px] leading-relaxed text-ink-soft sm:px-6">
+        <p>只檢查首頁與 robots.txt、llms.txt、sitemap 等公開檔案；不存網址、不存結果、不需要登入。</p>
+        <p class="mt-1">檢查結果是規則判斷，不代表 AI 一定會推薦或不推薦你。© 2026 范綱栓，保留所有權利。</p>
+      </div>
     </footer>
   </div>
 </template>

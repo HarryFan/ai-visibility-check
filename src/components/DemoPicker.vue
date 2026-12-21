@@ -6,30 +6,28 @@ const store = useCheckStore()
 </script>
 
 <template>
-  <div class="no-print">
-    <p class="mb-2 text-sm text-ink-soft">
-      沒有網站可以測？用<strong class="text-ink">示範資料</strong>看看（虛構網站，不連網）：
-    </p>
-    <div class="flex flex-wrap gap-2">
+  <div class="no-print flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px]">
+    <span class="text-ink-soft">沒有網站可以測？先看<strong class="font-semibold text-ink">示範資料</strong>（虛構網站，不連網）</span>
+    <span class="flex flex-wrap gap-2">
       <button
         v-for="s in DEMO_SITES"
         :key="s.id"
         type="button"
         :disabled="store.busy"
         :title="s.note"
-        class="rounded-full border border-line bg-card px-3 py-1.5 text-sm transition hover:border-ink disabled:opacity-50"
+        class="rounded-md border border-line bg-surface px-3 py-1.5 font-medium text-ink transition-colors hover:border-ink-soft disabled:opacity-50"
         @click="store.runDemo(s.id)"
       >
         {{ s.name }}
       </button>
-    </div>
-    <details class="mt-3 text-sm text-ink-soft">
-      <summary class="cursor-pointer select-none">Demo 用：錯誤與資安情境</summary>
+    </span>
+    <details class="w-full text-ink-soft">
+      <summary class="cursor-pointer select-none hover:text-ink">Demo 用：錯誤與資安情境</summary>
       <div class="mt-2 flex flex-wrap gap-2">
         <button
           type="button"
           :disabled="store.busy"
-          class="rounded-full border border-dashed border-warn px-3 py-1.5 text-warn disabled:opacity-50"
+          class="rounded-md border border-dashed border-warn/60 bg-surface px-3 py-1.5 text-warn disabled:opacity-50"
           @click="store.runDemo('fail')"
         >
           模擬：網站逾時 → 重試成功
@@ -38,7 +36,7 @@ const store = useCheckStore()
           type="button"
           :disabled="store.busy"
           :title="XSS_TEST_SITE.note"
-          class="rounded-full border border-dashed border-bad px-3 py-1.5 text-bad disabled:opacity-50"
+          class="rounded-md border border-dashed border-fail/60 bg-surface px-3 py-1.5 text-fail disabled:opacity-50"
           @click="store.runDemo('xss')"
         >
           {{ XSS_TEST_SITE.name }}

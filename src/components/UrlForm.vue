@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { normalizeUrl } from '../lib/url'
 import { useCheckStore } from '../stores/check'
+import BrowserDots from './BrowserDots.vue'
 
 const store = useCheckStore()
 const input = ref('')
@@ -29,31 +30,40 @@ function submit() {
 
 <template>
   <form class="no-print" novalidate @submit.prevent="submit">
-    <label for="url" class="mb-2 block text-sm font-semibold text-ink-soft">你的網站網址</label>
-    <div class="flex flex-col gap-3 sm:flex-row">
-      <input
-        id="url"
-        v-model="input"
-        type="url"
-        inputmode="url"
-        autocomplete="url"
-        placeholder="例如 www.你的網站.com.tw"
-        :aria-invalid="!!message"
-        aria-describedby="url-help"
-        :disabled="store.busy"
-        class="min-w-0 flex-1 rounded-xl border-2 bg-card px-4 py-3 text-lg outline-none transition placeholder:text-ink-soft/50 focus:border-ink disabled:opacity-60"
-        :class="message ? 'border-bad' : 'border-line'"
-        @blur="input && (touched = true)"
-      />
+    <label for="url" class="mb-2 block text-[13px] font-semibold text-ink-soft">你的網站網址</label>
+    <div
+      class="relative flex flex-col gap-2 overflow-hidden rounded-lg border bg-surface p-2 shadow-[var(--shadow-bar)] transition-colors sm:flex-row sm:items-center"
+      :class="message ? 'border-fail' : 'border-line-strong focus-within:border-cobalt'"
+    >
+      <div class="flex min-w-0 flex-1 items-center gap-3 px-2">
+        <BrowserDots />
+        <input
+          id="url"
+          v-model="input"
+          type="url"
+          inputmode="url"
+          autocomplete="url"
+          spellcheck="false"
+          placeholder="www.你的網站.com.tw"
+          :aria-invalid="!!message"
+          aria-describedby="url-help"
+          :disabled="store.busy"
+          class="min-w-0 flex-1 bg-transparent py-2.5 text-[17px] outline-none placeholder:text-ink-soft/60 focus-visible:outline-none disabled:opacity-60"
+          @blur="input && (touched = true)"
+        />
+      </div>
       <button
         type="submit"
         :disabled="store.busy"
-        class="rounded-xl bg-ink px-6 py-3 text-lg font-bold text-paper transition hover:bg-ink/90 disabled:cursor-wait disabled:opacity-60"
+        class="h-11 shrink-0 rounded-md bg-cobalt px-6 text-[15px] font-bold text-white transition-colors hover:bg-cobalt-deep disabled:cursor-wait disabled:opacity-70"
       >
         {{ store.phase === 'checking' ? '檢查中…' : '開始健檢' }}
       </button>
+      <span v-if="store.phase === 'checking'" class="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 overflow-hidden" aria-hidden="true">
+        <span class="scanline block h-full w-1/4 bg-cobalt" />
+      </span>
     </div>
-    <p id="url-help" class="mt-2 min-h-6 text-sm" :class="message ? 'text-bad' : 'text-ink-soft'" role="status">
+    <p id="url-help" class="mt-2 min-h-6 text-[13px]" :class="message ? 'font-medium text-fail' : 'text-ink-soft'" role="status">
       {{ message || '只讀首頁與 robots.txt 等公開檔案，不會存你的網址。' }}
     </p>
   </form>

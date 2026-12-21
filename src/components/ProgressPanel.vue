@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { CHECK_ORDER, CHECK_LABELS } from '../../shared/analyze'
 import { useCheckStore } from '../stores/check'
 import StatusBadge from './StatusBadge.vue'
+import BrowserDots from './BrowserDots.vue'
 
 const store = useCheckStore()
 const seconds = ref(0)
@@ -19,24 +20,28 @@ const items = computed(() =>
 </script>
 
 <template>
-  <section aria-live="polite" class="rounded-2xl border border-line bg-card p-5 sm:p-6">
-    <div class="mb-4 flex items-baseline justify-between gap-3">
-      <h2 class="text-lg font-bold">
+  <section aria-live="polite" class="overflow-hidden rounded-lg border border-line bg-surface">
+    <div class="flex items-center gap-3 border-b border-line bg-canvas/60 px-4 py-2.5">
+      <BrowserDots />
+      <span class="min-w-0 flex-1 truncate text-[13px] text-ink-soft">{{ store.url }}</span>
+      <span class="num text-[13px] text-ink-soft">{{ seconds }} 秒</span>
+    </div>
+    <div class="p-4 sm:p-6">
+      <h2 class="mb-1 text-[20px] font-bold leading-snug">
         {{ store.phase === 'checking' ? '正在讀取網站…' : '整理檢查結果…' }}
       </h2>
-      <span class="text-sm tabular-nums text-ink-soft">{{ seconds }} 秒</span>
+      <p class="mb-5 text-[13px] text-ink-soft">讀取首頁、robots.txt、llms.txt 與網站地圖，通常 5～15 秒。</p>
+      <ul class="grid gap-x-8 sm:grid-cols-2">
+        <li
+          v-for="item in items"
+          :key="item.id"
+          class="flex items-center justify-between gap-3 border-b border-line py-2.5 text-[14px] last:border-b-0 sm:[&:nth-last-child(2)]:border-b-0"
+        >
+          <span :class="item.check ? 'text-ink' : 'text-ink-soft'">{{ item.label }}</span>
+          <StatusBadge v-if="item.check" :status="item.check.status" />
+          <span v-else class="h-1.5 w-12 animate-pulse rounded-sm bg-line" aria-label="檢查中" />
+        </li>
+      </ul>
     </div>
-    <p class="mb-4 truncate text-sm text-ink-soft">{{ store.url }}</p>
-    <ul class="grid gap-2 sm:grid-cols-2">
-      <li
-        v-for="item in items"
-        :key="item.id"
-        class="flex items-center justify-between gap-3 rounded-lg bg-paper px-3 py-2 text-sm"
-      >
-        <span>{{ item.label }}</span>
-        <StatusBadge v-if="item.check" :status="item.check.status" />
-        <span v-else class="h-2 w-10 animate-pulse rounded-full bg-line" aria-label="檢查中" />
-      </li>
-    </ul>
   </section>
 </template>

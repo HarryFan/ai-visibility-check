@@ -1,31 +1,44 @@
 @import "tailwindcss";
 
+/* Token 來源：DESIGN.md */
 @theme {
-  --color-ink: #1f2a44;
-  --color-ink-soft: #4a5572;
-  --color-paper: #faf7f2;
-  --color-card: #ffffff;
-  --color-line: #e7e1d6;
-  --color-sun: #f6c453;
-  --color-sun-deep: #c8921a;
-  --color-ok: #2f7d5b;
-  --color-ok-bg: #e6f3ec;
-  --color-warn: #a86a00;
-  --color-warn-bg: #fdf1d8;
-  --color-bad: #b23a3a;
-  --color-bad-bg: #fbe6e4;
-  --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --color-ink: #14213d;
+  --color-ink-soft: #55607a;
+  --color-canvas: #f2f4f7;
+  --color-surface: #ffffff;
+  --color-line: #dde2ea;
+  --color-line-strong: #c4cbd6;
+  --color-cobalt: #2f4bdb;
+  --color-cobalt-deep: #2238b5;
+  --color-cobalt-soft: #eaeeff;
+  --color-pass: #1e7a52;
+  --color-pass-bg: #e5f3ec;
+  --color-warn: #9a5b00;
+  --color-warn-bg: #fcf1dc;
+  --color-fail: #b4302a;
+  --color-fail-bg: #fbe7e5;
+  --font-sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow-bar: 0 1px 2px rgba(20, 33, 61, 0.06), 0 8px 24px -12px rgba(20, 33, 61, 0.18);
 }
 
-html { background: var(--color-paper); color: var(--color-ink); }
-body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
-:focus-visible { outline: 3px solid var(--color-sun); outline-offset: 2px; border-radius: 6px; }
+html { background: var(--color-canvas); color: var(--color-ink); }
+body { font-family: var(--font-sans); font-size: 15px; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--color-cobalt); outline-offset: 2px; border-radius: 6px; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* 檢查中：網址列下緣的掃描線（回應「開始健檢」這個動作） */
+@keyframes scan { from { transform: translateX(-100%); } to { transform: translateX(400%); } }
+.scanline { animation: scan 1.4s cubic-bezier(.4,0,.2,1) infinite; }
 
 @media print {
   .no-print { display: none !important; }
   html, body { background: #fff; }
   .print-break { break-inside: avoid; }
-  details > :not(summary) { display: block !important; }
+  aside { position: static !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {

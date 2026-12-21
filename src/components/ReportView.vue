@@ -3,6 +3,8 @@ import { computed, ref } from 'vue'
 import { useCheckStore } from '../stores/check'
 import { scoreLevel, toMarkdown } from '../lib/report'
 import CheckItem from './CheckItem.vue'
+import ScoreBar from './ScoreBar.vue'
+import BrowserDots from './BrowserDots.vue'
 
 const store = useCheckStore()
 const report = computed(() => store.report!)
@@ -14,8 +16,8 @@ const counts = computed(() => ({
   warn: report.value.checks.filter((c) => c.status === 'warn').length,
   fail: report.value.checks.filter((c) => c.status === 'fail').length,
 }))
-const ringColor = computed(() => ({ ok: '#2f7d5b', warn: '#c8921a', bad: '#b23a3a' })[level.value.tone])
-const dash = computed(() => `${(report.value.score / 100) * 301.6} 301.6`)
+const toneText = computed(() => ({ ok: 'text-pass', warn: 'text-warn', bad: 'text-fail' })[level.value.tone])
+const checkedAt = computed(() => new Date(report.value.checkedAt).toLocaleString('zh-TW', { hour12: false, dateStyle: 'medium', timeStyle: 'short' }))
 const copyState = ref<'idle' | 'done' | 'fail'>('idle')
 
 function printReport() {
@@ -35,66 +37,82 @@ async function copyReport() {
 </script>
 
 <template>
-  <section class="space-y-6">
-    <div
-      v-if="report.demo"
-      class="rounded-xl border border-dashed border-sun-deep bg-warn-bg px-4 py-2 text-sm font-medium text-warn"
-    >
-      這是示範資料（虛構網站），不是真的連線檢查。
-    </div>
+  <section class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start">
+    <div class="min-w-0 space-y-6">
+      <!-- 報告抬頭：同一條網址列，變成報告的抬頭 -->
+      <div class="print-break overflow-hidden rounded-lg border border-line bg-surface">
+        <div class="flex items-center gap-3 border-b border-line bg-canvas/60 px-4 py-2.5">
+          <BrowserDots />
+          <span class="min-w-0 flex-1 truncate text-[13px] text-ink-soft">{{ report.finalUrl }}</span>
+          <span v-if="report.demo" class="shrink-0 rounded-sm bg-warn-bg px-2 py-0.5 text-[12px] font-bold text-warn">示範資料</span>
+        </div>
+        <div class="p-5 sm:p-6">
+          <p v-if="report.demo" class="mb-4 rounded-md border border-dashed border-warn/50 bg-warn-bg/50 px-3 py-2 text-[13px] text-warn">
+            這是示範資料（虛構網站），不是真的連線檢查。
+          </p>
+          <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p class="text-[13px] text-ink-soft">AI 能見度分數</p>
+              <div class="mt-1 flex items-baseline gap-2" role="img" :aria-label="`總分 ${report.score} 分，滿分 100`">
+                <span class="num text-[56px] font-extrabold leading-none tracking-tight">{{ report.score }}</span>
+                <span class="num text-[15px] text-ink-soft">／100</span>
+              </div>
+            </div>
+            <div class="sm:max-w-[60%] sm:text-right">
+              <h2 class="text-[20px] font-bold leading-snug" :class="toneText">{{ level.text }}</h2>
+              <p class="num mt-1 text-[13px] text-ink-soft">檢查時間 {{ checkedAt }}</p>
+            </div>
+          </div>
+          <div class="mt-5">
+            <ScoreBar :checks="report.checks" />
+            <p class="num mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+              <span class="text-pass">✓ 通過 {{ counts.pass }}</span>
+              <span class="text-warn">! 建議改善 {{ counts.warn }}</span>
+              <span class="text-fail">✕ 未通過 {{ counts.fail }}</span>
+              <span class="text-ink-soft">色條長度＝該項配分</span>
+            </p>
+          </div>
+          <p v-if="report.truncated" class="mt-3 text-[13px] text-ink-soft">首頁檔案很大，只讀了前 1.5 MB。</p>
+        </div>
+      </div>
 
-    <!-- 總分 -->
-    <div class="print-break flex flex-col items-center gap-5 rounded-2xl border border-line bg-card p-6 sm:flex-row sm:p-8">
-      <svg viewBox="0 0 110 110" class="size-32 shrink-0" role="img" :aria-label="`總分 ${report.score} 分`">
-        <circle cx="55" cy="55" r="48" fill="none" stroke="#efe9df" stroke-width="10" />
-        <circle
-          cx="55" cy="55" r="48" fill="none" :stroke="ringColor" stroke-width="10" stroke-linecap="round"
-          :stroke-dasharray="dash" transform="rotate(-90 55 55)" class="transition-all duration-700"
-        />
-        <text x="55" y="60" text-anchor="middle" font-size="30" font-weight="800" fill="#1f2a44">{{ report.score }}</text>
-        <text x="55" y="78" text-anchor="middle" font-size="10" fill="#4a5572">/ 100</text>
-      </svg>
-      <div class="min-w-0 flex-1 text-center sm:text-left">
-        <h2 class="text-2xl font-black">{{ level.text }}</h2>
-        <p class="mt-1 break-all text-sm text-ink-soft">{{ report.finalUrl }}</p>
-        <p class="mt-3 flex flex-wrap justify-center gap-3 text-sm sm:justify-start">
-          <span class="text-ok">✓ 通過 {{ counts.pass }}</span>
-          <span class="text-warn">! 建議改善 {{ counts.warn }}</span>
-          <span class="text-bad">✕ 未通過 {{ counts.fail }}</span>
-        </p>
-        <p v-if="report.truncated" class="mt-2 text-xs text-ink-soft">首頁檔案很大，只讀了前 1.5 MB。</p>
+      <!-- 先改這三項 -->
+      <div v-if="top.length">
+        <h2 class="text-[20px] font-bold">先改這 {{ top.length }} 項最有感</h2>
+        <p class="mb-3 text-[14px] text-ink-soft">依扣分多寡排序。點開看為什麼重要、WordPress 怎麼改，或直接把程式碼交給工程師。</p>
+        <div class="overflow-hidden rounded-lg border border-line bg-surface">
+          <CheckItem v-for="(c, i) in top" :key="c.id" :check="c" :rank="i + 1" :default-open="i === 0" />
+        </div>
+      </div>
+      <div v-else class="rounded-lg border border-pass/30 bg-pass-bg p-5 font-bold text-pass">全部通過，AI 讀你的網站應該沒什麼障礙。</div>
+
+      <!-- 其他項目 -->
+      <div>
+        <h2 class="mb-3 text-[20px] font-bold">其他檢查項目</h2>
+        <div class="overflow-hidden rounded-lg border border-line bg-surface">
+          <CheckItem v-for="c in others" :key="c.id" :check="c" />
+        </div>
       </div>
     </div>
 
-    <!-- 先改這三項 -->
-    <div v-if="top.length">
-      <h2 class="mb-1 text-xl font-black">先改這 {{ top.length }} 項最有感</h2>
-      <p class="mb-3 text-sm text-ink-soft">依照影響大小排序，點開看為什麼和怎麼改。</p>
-      <div class="space-y-3">
-        <CheckItem v-for="(c, i) in top" :key="c.id" :check="c" :rank="i + 1" :default-open="i === 0" />
+    <!-- 摘要與匯出：桌機固定在右側，手機排到最後 -->
+    <aside class="space-y-4 lg:sticky lg:top-6">
+      <div class="no-print rounded-lg border border-line bg-surface p-5">
+        <h2 class="text-[16px] font-bold">把報告交給工程師</h2>
+        <p class="mt-1 text-[13px] leading-relaxed text-ink-soft">複製成文字貼到 LINE 或 Email，或存成 PDF 留著對照。</p>
+        <div class="mt-4 grid gap-2">
+          <button type="button" class="h-10 rounded-md bg-cobalt px-4 font-bold text-white hover:bg-cobalt-deep" @click="copyReport">
+            {{ copyState === 'done' ? '已複製 ✓' : copyState === 'fail' ? '複製失敗，請改用列印' : '複製報告' }}
+          </button>
+          <button type="button" class="h-10 rounded-md border border-line-strong bg-surface px-4 font-bold hover:border-ink-soft" @click="printReport">
+            列印／存 PDF
+          </button>
+        </div>
       </div>
-    </div>
-    <div v-else class="rounded-2xl bg-ok-bg p-5 font-bold text-ok">全部通過，AI 讀你的網站應該沒什麼障礙。</div>
-
-    <!-- 其他項目 -->
-    <div>
-      <h2 class="mb-3 text-xl font-black">其他檢查項目</h2>
-      <div class="space-y-3">
-        <CheckItem v-for="c in others" :key="c.id" :check="c" />
+      <div class="rounded-lg border border-line bg-surface p-5 text-[13px] leading-relaxed text-ink-soft">
+        <h2 class="text-[14px] font-bold text-ink">分數怎麼算</h2>
+        <p class="mt-1">11 項各有配分，合計 100。通過拿全分、建議改善拿一半、未通過 0 分。分數是規則判斷，不代表 AI 一定會推薦或不推薦你。</p>
       </div>
-    </div>
-
-    <!-- 匯出 -->
-    <div class="no-print flex flex-col gap-3 rounded-2xl bg-ink p-5 text-paper sm:flex-row sm:items-center">
-      <p class="flex-1 text-sm">把報告轉給你的接案工程師，或存成 PDF 留著對照。</p>
-      <div class="flex gap-2">
-        <button type="button" class="rounded-xl bg-sun px-4 py-2 font-bold text-ink" @click="copyReport">
-          {{ copyState === 'done' ? '已複製 ✓' : copyState === 'fail' ? '複製失敗，請改用列印' : '複製報告' }}
-        </button>
-        <button type="button" class="rounded-xl border border-paper/40 px-4 py-2 font-bold" @click="printReport">
-          列印／存 PDF
-        </button>
-      </div>
-    </div>
+    </aside>
   </section>
 </template>

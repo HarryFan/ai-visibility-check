@@ -39,31 +39,36 @@ const canRetry = computed(() => !['INVALID_URL', 'BLOCKED_HOST', 'NOT_HTML'].inc
 </script>
 
 <template>
-  <section v-if="store.error" role="alert" class="rounded-2xl border-2 border-bad/30 bg-bad-bg p-5 sm:p-6">
-    <h2 class="text-lg font-bold text-bad">檢查沒有完成</h2>
-    <p class="mt-1 font-medium">{{ store.error.message }}</p>
-    <p class="mt-1 text-sm text-ink-soft">{{ tips[store.error.code] }}</p>
-    <div class="mt-4 flex flex-wrap gap-2 no-print">
-      <button
-        v-if="canRetry"
-        type="button"
-        :disabled="wait > 0"
-        class="rounded-xl bg-ink px-5 py-2.5 font-bold text-paper disabled:cursor-not-allowed disabled:opacity-50"
-        @click="store.retry()"
-      >
-        {{ wait > 0 ? `${wait} 秒後可以再試` : '再試一次' }}
-      </button>
-      <button type="button" class="rounded-xl border border-ink/30 px-5 py-2.5 font-medium" @click="store.reset()">
-        換一個網址
-      </button>
-      <button
-        v-if="store.error.code === 'NO_API'"
-        type="button"
-        class="rounded-xl border border-ink/30 px-5 py-2.5 font-medium"
-        @click="store.runDemo('wp')"
-      >
-        改用示範資料
-      </button>
+  <section v-if="store.error" role="alert" class="rounded-lg border border-fail/40 bg-surface">
+    <div class="flex gap-4 p-5 sm:p-6">
+      <span class="mt-0.5 grid size-8 shrink-0 place-items-center rounded-md bg-fail-bg font-bold text-fail" aria-hidden="true">✕</span>
+      <div class="min-w-0 flex-1">
+        <h2 class="text-[17px] font-bold">檢查沒有完成</h2>
+        <p class="mt-1 font-medium">{{ store.error.message }}</p>
+        <p class="mt-1 text-[14px] text-ink-soft">{{ tips[store.error.code] }}</p>
+        <div class="mt-4 flex flex-wrap gap-2 no-print">
+          <button
+            v-if="canRetry"
+            type="button"
+            :disabled="wait > 0"
+            class="num h-10 rounded-md bg-cobalt px-5 font-bold text-white hover:bg-cobalt-deep disabled:cursor-not-allowed disabled:opacity-50"
+            @click="store.retry()"
+          >
+            {{ wait > 0 ? `${wait} 秒後可以再試` : '再試一次' }}
+          </button>
+          <button type="button" class="h-10 rounded-md border border-line-strong bg-surface px-5 font-medium hover:border-ink-soft" @click="store.reset()">
+            換一個網址
+          </button>
+          <button
+            v-if="store.error.code === 'NO_API'"
+            type="button"
+            class="h-10 rounded-md border border-line-strong bg-surface px-5 font-medium hover:border-ink-soft"
+            @click="store.runDemo('wp')"
+          >
+            改用示範資料
+          </button>
+        </div>
+      </div>
     </div>
   </section>
 </template>
