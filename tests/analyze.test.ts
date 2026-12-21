@@ -79,6 +79,13 @@ describe('網站語系', () => {
     ['zh-TW', '夾雜少量日文的繁體', hant + '日の出', 'pass'],
   ])('lang="%s"＋%s內容', (attr, _name, text, want) => expect(lang(attr, text).status).toBe(want))
 
+  it('zh_TW 用了底線，要說明是格式寫錯', () => {
+    for (const attr of ['zh_TW', 'zh_Hant_TW']) {
+      expect(lang(attr, hant)).toMatchObject({ status: 'fail', found: expect.stringContaining('連字號') })
+    }
+    expect(lang('en', hant).found).not.toContain('連字號')
+  })
+
   it('說明文字要對得上實際內容', () => {
     expect(lang('zh-CN', hant).found).toContain('內容看起來是繁體')
     expect(lang('zh-TW', hans).found).toContain('內容看起來是簡體')

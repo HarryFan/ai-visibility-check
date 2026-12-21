@@ -1,5 +1,5 @@
-// 一次健檢：抓首頁，再到同一個網站抓 robots.txt、llms.txt、sitemap，最後交給 analyze()。
-// 只抓首頁、這幾個檔案與 robots.txt 宣告的 sitemap（最多 3 個），不會爬整個網站。
+// 一次健檢：抓輸入的那一頁，再到同一個網站抓 robots.txt、llms.txt、sitemap，最後交給 analyze()。
+// 只抓那一頁、這幾個檔案與 robots.txt 宣告的 sitemap（最多 3 個），不會爬整個網站。
 import { analyze } from '../shared/analyze'
 import { parseRobots } from '../shared/robots'
 import type { FetchedText, Report } from '../shared/types'
@@ -8,9 +8,9 @@ import { safeFetch, type SafeFetchResult } from './safeFetch'
 
 type Fetcher = typeof safeFetch
 
-async function fetchSmall(fetcher: Fetcher, url: string): Promise<SafeFetchResult | null> {
+async function fetchSmall(fetcher: Fetcher, url: string, timeoutMs = 4000): Promise<SafeFetchResult | null> {
   try {
-    return await fetcher(url, { timeoutMs: 4000, maxBytes: 200_000, maxRedirects: 2 })
+    return await fetcher(url, { timeoutMs, maxBytes: 200_000, maxRedirects: 2 })
   } catch {
     return null
   }
@@ -55,6 +55,12 @@ export async function runCheck(inputUrl: string, fetcher: Fetcher = safeFetch): 
     fetchSmall(fetcher, `${origin}/llms.txt`),
   ])
 
+  const findCommonSitemap = async (timeoutMs?: number) => {
+    const urls = ['/sitemap.xml', '/sitemap_index.xml', '/wp-sitemap.xml'].map((p) => origin + p)
+    const found = await Promise.all(urls.map((u) => fetchSmall(fetcher, u, timeoutMs)))
+    return urls[found.findIndex(looksLikeSitemap)] ?? null
+  }
+
   let sitemapUrl: string | null = null
   let brokenSitemapUrl: string | null = null
   let sitemapFetchFailed = false
@@ -70,12 +76,11 @@ export async function runCheck(inputUrl: string, fetcher: Fetcher = safeFetch): 
       const failed = found.indexOf(null)
       sitemapFetchFailed = failed >= 0
       brokenSitemapUrl = urls[Math.max(failed, 0)]
+      // 確定失效才改找常見位置；時限縮短，整次檢查才不會超過前端的 20 秒
+      if (!sitemapFetchFailed) sitemapUrl = await findCommonSitemap(2500)
     }
   } else {
-    const candidates = ['/sitemap.xml', '/sitemap_index.xml', '/wp-sitemap.xml']
-    const found = await Promise.all(candidates.map((p) => fetchSmall(fetcher, origin + p)))
-    const i = found.findIndex(looksLikeSitemap)
-    if (i >= 0) sitemapUrl = origin + candidates[i]
+    sitemapUrl = await findCommonSitemap()
   }
 
   return analyze({

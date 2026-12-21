@@ -107,6 +107,18 @@ describe('runCheck（假的抓取器）', () => {
     expect((await check({ '/robots.txt': robots, '/s.xml': '<sitemapindex></sitemapindex>' }, 'sitemap')).status).toBe('pass')
   })
 
+  it('宣告的 sitemap 失效時，改找常見位置', async () => {
+    const robots = { '/robots.txt': 'Sitemap: https://a.example/old.xml' }
+    const r = await check({ ...robots, '/sitemap.xml': '<urlset></urlset>' }, 'sitemap')
+    expect(r.status).toBe('warn')
+    expect(r.found).toContain('https://a.example/sitemap.xml')
+    expect(r.found).toContain('https://a.example/old.xml')
+    // 常見位置也沒有，才算未通過
+    expect((await check(robots, 'sitemap')).status).toBe('fail')
+    // 宣告的只是逾時，不能說它失效
+    expect((await check({ '/robots.txt': robots['/robots.txt'], '/old.xml': 'throw' }, 'sitemap')).found).toContain('無法判斷')
+  })
+
   it('不是 HTML 會回 NOT_HTML', async () => {
     const fake = async (url: string) => ({ status: 200, finalUrl: url, contentType: 'image/png', body: '', truncated: false })
     await expect(runCheck('https://a.example/logo.png', fake as never)).rejects.toMatchObject({ code: 'NOT_HTML' })

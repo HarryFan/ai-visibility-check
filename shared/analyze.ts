@@ -112,6 +112,7 @@ function checkLang(root: HTMLElement, text: string) {
       return result('lang', 'warn', `lang="${lang}" 是簡體中文，${script === 'traditional' ? '內容看起來是繁體' : '請確認內容是不是繁體'}`)
     }
     if (l === 'zh') return result('lang', 'warn', `lang="zh" 沒有標明繁體或簡體`)
+    if (l.startsWith('zh_')) return result('lang', 'fail', `lang="${lang}" 格式不對，要用連字號「-」，不是底線「_」，例如 zh-TW`)
     return result('lang', 'fail', `內容是中文，但 lang="${lang}"`)
   }
   return result('lang', 'pass', `lang="${lang}"`)
@@ -212,6 +213,9 @@ function checkRobots(input: AnalyzeInput) {
 }
 
 function checkSitemap(input: AnalyzeInput) {
+  if (input.sitemapUrl && input.brokenSitemapUrl) {
+    return result('sitemap', 'warn', `找到 ${clip(input.sitemapUrl)}，但 robots.txt 寫的 Sitemap 打不開，或不是 sitemap：${clip(input.brokenSitemapUrl)}`)
+  }
   if (input.sitemapUrl) return result('sitemap', 'pass', `找到 ${clip(input.sitemapUrl)}`)
   if (input.sitemapFetchFailed) {
     return result('sitemap', 'warn', `robots.txt 寫的 Sitemap 讀取失敗（逾時或連線中斷），無法判斷：${clip(input.brokenSitemapUrl || '')}`)
