@@ -50,6 +50,9 @@ p { text-wrap: pretty; }
 .scanline { animation: scan 1.4s cubic-bezier(.4,0,.2,1) infinite; }
 
 @media print {
+  /* 分數條、狀態標籤靠底色傳達資訊：使用者沒勾「列印背景」也要印出來 */
+  *, *::before, *::after { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  h1, h2, h3 { break-after: avoid; }
   .no-print { display: none !important; }
   html, body { background: #fff; }
   .print-break { break-inside: avoid; }

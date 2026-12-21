@@ -53,7 +53,7 @@ async function copyCode() {
       </span>
     </button>
 
-    <div v-show="open" :id="panelId" class="px-4 pb-5 sm:px-5 print:!block" :class="rank ? 'sm:pl-14' : ''">
+    <div v-show="open" :id="panelId" class="px-4 pb-5 sm:px-5 print:!block print:pb-3" :class="rank ? 'sm:pl-14' : ''">
       <p class="max-w-[68ch] text-[14px] leading-relaxed">{{ advice.why }}</p>
       <div class="no-print mt-4 flex gap-5 border-b border-line text-[14px]" role="tablist">
         <button
@@ -80,7 +80,7 @@ async function copyCode() {
       <ol v-show="tab === 'wordpress'" class="mt-3 max-w-[68ch] list-decimal space-y-1.5 pl-5 text-[14px] leading-relaxed print:!block">
         <li v-for="(step, i) in advice.wordpress" :key="i">{{ step }}</li>
       </ol>
-      <div v-show="tab === 'engineer'" class="mt-3 overflow-hidden rounded-md bg-ink print:!block">
+      <div v-show="tab === 'engineer'" class="mt-3 overflow-hidden rounded-md bg-ink print:!block print:border print:border-line-strong print:bg-surface">
         <!-- 複製鈕自成一列，窄螢幕才不會蓋住程式碼 -->
         <div class="no-print flex justify-end px-2 pt-2">
           <button
@@ -91,7 +91,7 @@ async function copyCode() {
             {{ copied ? '已複製' : '複製' }}
           </button>
         </div>
-        <pre class="overflow-x-auto px-4 pb-4 pt-1 print:pt-4 font-mono text-[12.5px] leading-relaxed text-[#e6e9f2]"><code>{{ advice.engineer }}</code></pre>
+        <pre class="overflow-x-auto px-4 pb-4 pt-1 print:px-3 print:py-2 print:text-[11px] print:leading-normal font-mono text-[12.5px] leading-relaxed text-[#e6e9f2] print:whitespace-pre-wrap print:wrap-anywhere print:text-ink"><code>{{ advice.engineer }}</code></pre>
       </div>
     </div>
   </article>
