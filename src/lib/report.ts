@@ -36,7 +36,7 @@ export function toMarkdown(r: Report): string {
   lines.push('| 項目 | 結果 | 看到的狀況 |')
   lines.push('| --- | --- | --- |')
   for (const c of r.checks) {
-    lines.push(`| ${c.label} | ${STATUS_TEXT[c.status]} | ${c.found.replace(/\|/g, '｜')} |`)
+    lines.push(`| ${c.label} | ${STATUS_TEXT[c.status]} | ${c.found.replace(/\|/g, '｜').replace(/\s*\n\s*/g, ' ')} |`)
   }
   return lines.join('\n')
 }

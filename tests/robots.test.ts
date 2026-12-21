@@ -15,3 +15,7 @@ Sitemap: https://a.example/sitemap.xml`
   it('多個 user-agent 共用一組規則', () =>
     expect(isBlocked('User-agent: ClaudeBot\nUser-agent: PerplexityBot\nDisallow: /', 'PerplexityBot')).toBe(true))
 })
+
+describe('robots.txt：萬用字元', () => {
+  it('Disallow: /* 也算整站擋住', () => expect(isBlocked('User-agent: *\nDisallow: /*', 'OAI-SearchBot')).toBe(true))
+})

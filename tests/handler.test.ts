@@ -46,14 +46,65 @@ describe('runCheck（假的抓取器）', () => {
           body: '<html lang="zh-Hant-TW"><head><title>測試網站標題夠長</title></head><body><h1>嗨</h1></body></html>',
         },
         'https://a.example/robots.txt': { contentType: 'text/plain', body: 'User-agent: *\nAllow: /\nSitemap: https://a.example/s.xml' },
+        'https://a.example/s.xml': { contentType: 'application/xml', body: '<?xml version="1.0"?><urlset></urlset>' },
       }
       const hit = map[url]
       return { status: hit ? 200 : 404, finalUrl: url, contentType: hit?.contentType || 'text/html', body: hit?.body || '', truncated: false }
     }
     const r = await runCheck('https://a.example/', fake as never)
-    expect(asked).toEqual(['https://a.example/', 'https://a.example/robots.txt', 'https://a.example/llms.txt'])
+    expect(asked).toEqual(['https://a.example/', 'https://a.example/robots.txt', 'https://a.example/llms.txt', 'https://a.example/s.xml'])
     expect(r.checks.find((c) => c.id === 'sitemap')!.status).toBe('pass')
     expect(r.demo).toBe(false)
+  })
+
+  // 抓得到的檔案才列出來；'throw' = 逾時或連線失敗，沒列到 = 404
+  const site = (files: Record<string, string>) =>
+    (async (url: string) => {
+      const body = url === 'https://a.example/' ? '<html></html>' : files[new URL(url).pathname]
+      if (body === 'throw') throw new Error('timeout')
+      return { status: body === undefined ? 404 : 200, finalUrl: url, contentType: 'text/html', body: body || '', truncated: false }
+    }) as never
+  const check = async (files: Record<string, string>, id: string) =>
+    (await runCheck('https://a.example/', site(files))).checks.find((c) => c.id === id)!
+
+  it('robots.txt 抓取失敗不能當成「沒有 robots.txt」', async () => {
+    expect(await check({ '/robots.txt': 'throw' }, 'robots')).toMatchObject({ status: 'warn', found: expect.stringContaining('讀取失敗') })
+    expect(await check({}, 'robots')).toMatchObject({ status: 'pass', found: expect.stringContaining('沒有 robots.txt') })
+  })
+
+  it('llms.txt 抓取失敗跟不存在分開說明', async () => {
+    expect((await check({ '/llms.txt': 'throw' }, 'llmsTxt')).found).toContain('讀取失敗')
+    expect((await check({}, 'llmsTxt')).found).toBe('沒有 /llms.txt')
+  })
+
+  it.each([
+    ['404', undefined, 'fail'],
+    ['連線失敗，無法判斷', 'throw', 'warn'],
+    ['其實是網頁', '<!doctype html><html></html>', 'fail'],
+    ['XML', '<urlset></urlset>', 'pass'],
+    ['有命名空間前綴', '<sm:urlset></sm:urlset>', 'pass'],
+    ['RSS', '<rss version="2.0"></rss>', 'pass'],
+    ['純文字網址清單', 'https://a.example/page', 'pass'],
+  ])('robots 宣告的 sitemap：%s', async (_name, body, want) => {
+    const files = { '/robots.txt': 'Sitemap: https://a.example/s.xml', ...(body === undefined ? {} : { '/s.xml': body }) }
+    const r = await check(files, 'sitemap')
+    expect(r.status).toBe(want)
+    expect(r.found).toContain('https://a.example/s.xml')
+  })
+
+  it('.gz 網址回傳網頁不算 sitemap', async () => {
+    const robots = { '/robots.txt': 'Sitemap: https://a.example/s.xml.gz' }
+    expect((await check({ ...robots, '/s.xml.gz': '<!doctype html>找不到' }, 'sitemap')).status).toBe('fail')
+    expect((await check({ ...robots, '/s.xml.gz': '\u001f\ufffd' }, 'sitemap')).status).toBe('pass')
+  })
+
+  it('robots.txt 讀取失敗時，不能說它「沒寫 Sitemap」', async () => {
+    expect((await check({ '/robots.txt': 'throw' }, 'sitemap')).found).toContain('robots.txt 讀取失敗')
+  })
+
+  it('宣告多個 sitemap，其中一個能用就算有', async () => {
+    const robots = 'Sitemap: https://a.example/old.xml\nSitemap: /s.xml'
+    expect((await check({ '/robots.txt': robots, '/s.xml': '<sitemapindex></sitemapindex>' }, 'sitemap')).status).toBe('pass')
   })
 
   it('不是 HTML 會回 NOT_HTML', async () => {

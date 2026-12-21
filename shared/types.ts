@@ -46,6 +46,7 @@ export interface Report {
 }
 
 export interface FetchedText {
+  /** HTTP 狀態碼；0 = 逾時或連線失敗，不知道檔案存不存在（跟 404 不同） */
   status: number
   body: string
   contentType: string
@@ -60,6 +61,10 @@ export interface AnalyzeInput {
   llms: FetchedText | null
   /** 有找到的 sitemap 網址，沒有就 null */
   sitemapUrl: string | null
+  /** robots.txt 有寫 Sitemap，但打不開或不是 sitemap */
+  brokenSitemapUrl?: string | null
+  /** brokenSitemapUrl 是因為逾時或連線失敗，不知道能不能用 */
+  sitemapFetchFailed?: boolean
   truncated?: boolean
   demo?: boolean
   now?: Date

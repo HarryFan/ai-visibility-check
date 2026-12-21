@@ -40,13 +40,15 @@ for (const [addr, prefix] of [
 ] as const) {
   blockList.addSubnet(addr, prefix, 'ipv4')
 }
+// IPv6 反過來用白名單：只有 2000::/3 是公開位址，其他（::1、::127.0.0.1、fc00::、fe80::、fec0::…）一律不准
+const ipv6Global = new net.BlockList()
+ipv6Global.addSubnet('2000::', 3, 'ipv6')
+// 2000::/3 裡面仍要擋的：特殊用途（含 Teredo）、文件範例、6to4（裡面可以包任意 IPv4）
 for (const [addr, prefix] of [
-  ['::', 128],
-  ['::1', 128],
-  ['fc00::', 7],
-  ['fe80::', 10],
-  ['ff00::', 8],
+  ['2001::', 23],
   ['2001:db8::', 32],
+  ['2002::', 16],
+  ['3fff::', 20],
 ] as const) {
   blockList.addSubnet(addr, prefix, 'ipv6')
 }
@@ -71,7 +73,7 @@ export function isPublicIp(ip: string): boolean {
   if (family === 6) {
     const v4 = embeddedIpv4(ip)
     if (v4) return isPublicIp(v4)
-    return !blockList.check(ip, 'ipv6')
+    return ipv6Global.check(ip, 'ipv6') && !blockList.check(ip, 'ipv6')
   }
   return false
 }

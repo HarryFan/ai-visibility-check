@@ -52,7 +52,7 @@ export function parseRobots(text: string): { groups: Group[]; sitemaps: string[]
     }
     lastWasAgent = false
     if (!current) continue
-    if (key === 'disallow' && value === '/') current.disallowRoot = true
+    if (key === 'disallow' && (value === '/' || value === '/*')) current.disallowRoot = true
     if (key === 'allow' && value === '/') current.allowRoot = true
   }
   return { groups, sitemaps }

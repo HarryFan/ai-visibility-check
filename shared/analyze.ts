@@ -68,18 +68,50 @@ function checkDescription(root: HTMLElement) {
   return result('description', 'pass', `「${clip(d)}」（${n} 字）`)
 }
 
+// 繁簡寫法不同的常用字，兩邊依序對應；只用來判斷內容偏繁體還是簡體
+const TRADITIONAL = new Set('們這為國時會說學對開關點現發經頁網與實機電話務業產價請購運費員訂單預約場設計資訊聯絡歡')
+const SIMPLIFIED = new Set('们这为国时会说学对开关点现发经页网与实机电话务业产价请购运费员订单预约场设计资讯联络欢')
+
+function chineseScript(text: string): 'traditional' | 'simplified' | 'unknown' {
+  let t = 0
+  let s = 0
+  for (const ch of text) {
+    if (TRADITIONAL.has(ch)) t++
+    else if (SIMPLIFIED.has(ch)) s++
+  }
+  return t > s ? 'traditional' : s > t ? 'simplified' : 'unknown'
+}
+
 function checkLang(root: HTMLElement, text: string) {
   const lang = (root.querySelector('html')?.getAttribute('lang') || '').trim()
   const cjk = (text.match(/[\u4e00-\u9fff]/g) || []).length
   const latin = (text.match(/[A-Za-z]/g) || []).length
-  const mostlyChinese = cjk > 50 && cjk >= latin / 3
+  // 不算「・」和「ー」，中文網站也會拿來當分隔符號
+  const kana = (text.match(/[\u3041-\u3096\u30a1-\u30fa]/g) || []).length
+  // 以網站自己的標示為準，內容明顯矛盾才推翻：
+  // 標 ja 的頁面漢字可能很多，只要有假名就算日文；標 zh 的頁面可能夾日文（如日語教室），假名比漢字多才算日文
+  const mostlyJapanese = /^ja\b/i.test(lang)
+    ? kana > 0
+    : kana > 20 && kana >= cjk * (/^zh\b/i.test(lang) ? 1 : 0.15)
+  const mostlyChinese = !mostlyJapanese && cjk > 50 && cjk >= latin / 3
   const l = lang.toLowerCase()
 
   if (!lang) return result('lang', 'fail', '<html> 沒有 lang 屬性')
+  if (mostlyJapanese) {
+    if (/^ja\b/.test(l)) return result('lang', 'pass', `lang="${lang}"，跟內容相符`)
+    return result('lang', 'fail', `內容看起來是日文，但 lang="${lang}"`)
+  }
   if (mostlyChinese) {
-    if (/^zh-(tw|hant)/.test(l)) return result('lang', 'pass', `lang="${lang}"，跟內容相符`)
-    if (/^zh-(cn|hans|sg)/.test(l)) return result('lang', 'warn', `lang="${lang}" 是簡體中文，內容看起來是繁體`)
-    if (l === 'zh') return result('lang', 'warn', `lang="zh" 沒有標明繁體或台灣`)
+    const script = chineseScript(text)
+    if (/^zh-(tw|hk|mo|hant)/.test(l)) {
+      if (script === 'simplified') return result('lang', 'warn', `lang="${lang}" 是繁體中文，內容看起來是簡體`)
+      return result('lang', 'pass', `lang="${lang}"，跟內容相符`)
+    }
+    if (/^zh-(cn|hans|sg)/.test(l)) {
+      if (script === 'simplified') return result('lang', 'pass', `lang="${lang}"，跟內容相符`)
+      return result('lang', 'warn', `lang="${lang}" 是簡體中文，${script === 'traditional' ? '內容看起來是繁體' : '請確認內容是不是繁體'}`)
+    }
+    if (l === 'zh') return result('lang', 'warn', `lang="zh" 沒有標明繁體或簡體`)
     return result('lang', 'fail', `內容是中文，但 lang="${lang}"`)
   }
   return result('lang', 'pass', `lang="${lang}"`)
@@ -164,6 +196,7 @@ function checkRobots(input: AnalyzeInput) {
   if (!r || r.status === 404 || r.status === 410) {
     return result('robots', 'pass', '沒有 robots.txt，代表沒擋任何爬蟲（建議還是加一份）')
   }
+  if (r.status === 0) return result('robots', 'warn', 'robots.txt 讀取失敗（逾時或連線中斷），無法判斷有沒有擋爬蟲')
   if (r.status >= 400) return result('robots', 'warn', `robots.txt 回應 ${r.status}，爬蟲可能讀不到`)
   if (/^\s*</.test(r.body)) return result('robots', 'warn', 'robots.txt 回傳的是網頁，不是文字檔')
 
@@ -180,11 +213,19 @@ function checkRobots(input: AnalyzeInput) {
 
 function checkSitemap(input: AnalyzeInput) {
   if (input.sitemapUrl) return result('sitemap', 'pass', `找到 ${clip(input.sitemapUrl)}`)
+  if (input.sitemapFetchFailed) {
+    return result('sitemap', 'warn', `robots.txt 寫的 Sitemap 讀取失敗（逾時或連線中斷），無法判斷：${clip(input.brokenSitemapUrl || '')}`)
+  }
+  if (input.brokenSitemapUrl) {
+    return result('sitemap', 'fail', `robots.txt 寫的 Sitemap 打不開，或不是 sitemap：${clip(input.brokenSitemapUrl)}`)
+  }
+  if (input.robots?.status === 0) return result('sitemap', 'fail', 'robots.txt 讀取失敗，常見位置也找不到 sitemap')
   return result('sitemap', 'fail', 'robots.txt 沒寫 Sitemap，常見位置也找不到')
 }
 
 function checkLlms(input: AnalyzeInput) {
   const l = input.llms
+  if (l?.status === 0) return result('llmsTxt', 'warn', '/llms.txt 讀取失敗（逾時或連線中斷），無法判斷')
   if (!l || l.status !== 200) return result('llmsTxt', 'warn', '沒有 /llms.txt')
   if (/^\s*</.test(l.body)) return result('llmsTxt', 'warn', '/llms.txt 回傳的是網頁，不是文字檔')
   const firstLine = l.body.split(/\r?\n/).find((x) => x.trim()) || ''

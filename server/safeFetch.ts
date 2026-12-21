@@ -38,7 +38,7 @@ function requestOnce(url: URL, timeoutMs: number, maxBytes: number) {
           const status = res.statusCode || 0
           const contentType = String(res.headers['content-type'] || '')
           if (status >= 300 && status < 400 && res.headers.location) {
-            res.resume()
+            res.destroy() // 轉址回應的內文不讀，直接斷開，避免被塞大量資料
             return resolve({ status, location: res.headers.location, contentType, body: '', truncated: false })
           }
           const chunks: Buffer[] = []

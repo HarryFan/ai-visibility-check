@@ -1,5 +1,5 @@
 // 一次健檢：抓首頁，再到同一個網站抓 robots.txt、llms.txt、sitemap，最後交給 analyze()。
-// 只抓首頁與這幾個固定檔案，不會爬整個網站。
+// 只抓首頁、這幾個檔案與 robots.txt 宣告的 sitemap（最多 3 個），不會爬整個網站。
 import { analyze } from '../shared/analyze'
 import { parseRobots } from '../shared/robots'
 import type { FetchedText, Report } from '../shared/types'
@@ -16,12 +16,28 @@ async function fetchSmall(fetcher: Fetcher, url: string): Promise<SafeFetchResul
   }
 }
 
-function toText(r: SafeFetchResult | null): FetchedText | null {
-  return r ? { status: r.status, body: r.body, contentType: r.contentType } : null
+/** 抓取失敗記成 status 0，跟「檔案不存在（404）」分開 */
+function toText(r: SafeFetchResult | null): FetchedText {
+  return r ? { status: r.status, body: r.body, contentType: r.contentType } : { status: 0, body: '', contentType: '' }
 }
 
 function looksLikeSitemap(r: SafeFetchResult | null) {
-  return !!r && r.status === 200 && /<(urlset|sitemapindex)[\s>]/i.test(r.body.slice(0, 5000))
+  return !!r && r.status === 200 && /<(\w+:)?(urlset|sitemapindex)[\s>]/i.test(r.body.slice(0, 5000))
+}
+
+/** robots.txt 宣告的 sitemap 另外可以是 .gz、RSS／Atom 或純文字網址清單 */
+function isDeclaredSitemap(r: SafeFetchResult | null) {
+  if (!r || r.status !== 200) return false
+  const gzip = /\.gz$/i.test(new URL(r.finalUrl).pathname) && !/^\s*</.test(r.body)
+  return looksLikeSitemap(r) || gzip || /<(rss|feed)[\s>]/i.test(r.body.slice(0, 5000)) || /^\s*https?:\/\//i.test(r.body)
+}
+
+function resolveUrl(href: string, base: string): string {
+  try {
+    return new URL(href, base).href
+  } catch {
+    return href
+  }
 }
 
 export async function runCheck(inputUrl: string, fetcher: Fetcher = safeFetch): Promise<Report> {
@@ -40,9 +56,21 @@ export async function runCheck(inputUrl: string, fetcher: Fetcher = safeFetch): 
   ])
 
   let sitemapUrl: string | null = null
+  let brokenSitemapUrl: string | null = null
+  let sitemapFetchFailed = false
   const declared = robots && robots.status === 200 ? parseRobots(robots.body).sitemaps : []
   if (declared.length) {
-    sitemapUrl = declared[0]
+    // 只驗前 3 個，其中一個能用就算有
+    const urls = declared.slice(0, 3).map((u) => resolveUrl(u, origin))
+    const found = await Promise.all(urls.map((u) => fetchSmall(fetcher, u)))
+    const i = found.findIndex(isDeclaredSitemap)
+    if (i >= 0) sitemapUrl = urls[i]
+    else {
+      // 有任何一個沒抓到，就不能斷定「打不開」
+      const failed = found.indexOf(null)
+      sitemapFetchFailed = failed >= 0
+      brokenSitemapUrl = urls[Math.max(failed, 0)]
+    }
   } else {
     const candidates = ['/sitemap.xml', '/sitemap_index.xml', '/wp-sitemap.xml']
     const found = await Promise.all(candidates.map((p) => fetchSmall(fetcher, origin + p)))
@@ -57,6 +85,8 @@ export async function runCheck(inputUrl: string, fetcher: Fetcher = safeFetch): 
     robots: toText(robots),
     llms: toText(llms),
     sitemapUrl,
+    brokenSitemapUrl,
+    sitemapFetchFailed,
     truncated: page.truncated,
   })
 }
