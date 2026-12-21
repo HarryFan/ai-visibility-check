@@ -1,5 +1,18 @@
 @import "tailwindcss";
 
+/* 高度很矮的畫面（手機橫放）：收掉留白，讓網址列留在第一屏 */
+@custom-variant short (@media (max-height: 500px));
+
+/* 頁面左右邊距：至少 16px（≥640px 為 24px），遇到瀏海再讓開 */
+@utility px-page {
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+  @media (width >= 40rem) {
+    padding-left: max(1.5rem, env(safe-area-inset-left));
+    padding-right: max(1.5rem, env(safe-area-inset-right));
+  }
+}
+
 /* Token 來源：DESIGN.md */
 @theme {
   --color-ink: #14213d;
@@ -28,6 +41,8 @@
 html { background: var(--color-canvas); color: var(--color-ink); }
 body { font-family: var(--font-sans); font-size: 15px; line-height: 1.7; -webkit-font-smoothing: antialiased; }
 :focus-visible { outline: 2px solid var(--color-cobalt); outline-offset: 2px; border-radius: 6px; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
 .num { font-variant-numeric: tabular-nums; }
 
 /* 檢查中：網址列下緣的掃描線（回應「開始健檢」這個動作） */

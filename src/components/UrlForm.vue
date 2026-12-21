@@ -43,6 +43,8 @@ function submit() {
           type="url"
           inputmode="url"
           autocomplete="url"
+          autocapitalize="none"
+          enterkeyhint="go"
           spellcheck="false"
           placeholder="www.你的網站.com.tw"
           :aria-invalid="!!message"

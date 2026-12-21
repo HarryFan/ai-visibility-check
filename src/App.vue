@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { nextTick, ref, watch } from 'vue'
 import { CHECK_LABELS, CHECK_ORDER } from '../shared/analyze'
 import { useCheckStore } from './stores/check'
 import UrlForm from './components/UrlForm.vue'
@@ -13,12 +14,26 @@ const groups = [
   { title: 'AI 讀不讀得懂', ids: ['title', 'description', 'headings', 'lang'] },
   { title: 'AI 認不認得出你', ids: ['jsonLd', 'canonical', 'openGraph'] },
 ] as const
+
+// 小螢幕上結果區在第一屏之外，按下檢查會像沒反應：看不到時才捲過去
+const stage = ref<HTMLElement>()
+watch(
+  () => store.phase,
+  async (phase) => {
+    if (phase !== 'checking') return
+    await nextTick()
+    const top = stage.value?.getBoundingClientRect().top ?? 0
+    if (top >= 0 && top <= window.innerHeight * 0.6) return
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    stage.value?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
+  },
+)
 </script>
 
 <template>
-  <div class="min-h-screen">
+  <div class="min-h-dvh">
     <header class="no-print border-b border-line bg-surface">
-      <div class="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:px-6">
+      <div class="mx-auto flex h-14 max-w-6xl items-center gap-3 px-page short:h-11">
         <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
           <rect x="1" y="3" width="20" height="16" rx="3" fill="none" stroke="#14213d" stroke-width="1.8" />
           <path d="M1 8h20" stroke="#14213d" stroke-width="1.8" />
@@ -29,17 +44,17 @@ const groups = [
       </div>
     </header>
 
-    <main class="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
-      <section class="no-print max-w-[720px] pb-8 pt-10 sm:pt-16">
+    <main class="mx-auto max-w-6xl px-page pb-16">
+      <section class="no-print max-w-[720px] pb-8 pt-10 sm:pt-16 short:pb-6 short:pt-5">
         <h1 class="text-[30px] font-extrabold leading-[1.15] tracking-tight sm:text-[40px]">AI 看得到你嗎？</h1>
         <p class="mt-3 max-w-[60ch] text-[16px] leading-relaxed text-ink-soft">
           貼上網址，一分鐘看懂 ChatGPT、Gemini、Perplexity 這類 AI 搜尋讀不讀得懂你的網站，以及先改哪三件事。
         </p>
-        <div class="mt-7"><UrlForm /></div>
+        <div class="mt-7 short:mt-4"><UrlForm /></div>
         <div class="mt-1"><DemoPicker /></div>
       </section>
 
-      <div class="space-y-6">
+      <div ref="stage" class="scroll-mt-4 space-y-6">
         <ProgressPanel v-if="store.phase === 'checking' || store.phase === 'revealing'" :key="store.url" class="max-w-[880px]" />
         <ErrorPanel v-else-if="store.phase === 'error'" class="max-w-[880px]" />
         <ReportView v-else-if="store.phase === 'done' && store.report" />
@@ -61,7 +76,7 @@ const groups = [
     </main>
 
     <footer class="no-print border-t border-line bg-surface">
-      <div class="mx-auto max-w-6xl px-4 py-6 text-[13px] leading-relaxed text-ink-soft sm:px-6">
+      <div class="mx-auto max-w-6xl px-page pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-[13px] leading-relaxed text-ink-soft">
         <p>只檢查首頁與 robots.txt、llms.txt、sitemap 等公開檔案；不存網址、不存結果、不需要登入。</p>
         <p class="mt-1">檢查結果是規則判斷，不代表 AI 一定會推薦或不推薦你。© 2026 范綱栓，保留所有權利。</p>
       </div>

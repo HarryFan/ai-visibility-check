@@ -40,11 +40,12 @@ async function copyCode() {
       >
       <span class="min-w-0 flex-1">
         <span class="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span class="text-[16px] font-bold">{{ check.label }}</span>
+          <span class="w-full text-[16px] font-bold sm:w-auto">{{ check.label }}</span>
           <StatusBadge :status="check.status" />
+          <ImpactMeter class="sm:hidden" :impact="check.impact" />
         </span>
         <!-- 檢查結果來自外部網站，一律用文字插值顯示，不用 v-html -->
-        <span class="mt-1 block break-words text-[14px] text-ink-soft">{{ check.found }}</span>
+        <span class="mt-1 block wrap-anywhere text-[14px] text-ink-soft">{{ check.found }}</span>
       </span>
       <span class="hidden shrink-0 pt-1 sm:block"><ImpactMeter :impact="check.impact" /></span>
       <span class="no-print mt-1 shrink-0 text-ink-soft transition-transform" :class="open && 'rotate-180'" aria-hidden="true">
@@ -59,7 +60,7 @@ async function copyCode() {
           type="button"
           role="tab"
           :aria-selected="tab === 'wordpress'"
-          class="-mb-px border-b-2 pb-2"
+          class="-mb-px border-b-2 pb-2 pointer-coarse:min-h-11 pointer-coarse:pt-2"
           :class="tab === 'wordpress' ? 'border-cobalt font-bold text-ink' : 'border-transparent text-ink-soft hover:text-ink'"
           @click="tab = 'wordpress'"
         >
@@ -69,7 +70,7 @@ async function copyCode() {
           type="button"
           role="tab"
           :aria-selected="tab === 'engineer'"
-          class="-mb-px border-b-2 pb-2"
+          class="-mb-px border-b-2 pb-2 pointer-coarse:min-h-11 pointer-coarse:pt-2"
           :class="tab === 'engineer' ? 'border-cobalt font-bold text-ink' : 'border-transparent text-ink-soft hover:text-ink'"
           @click="tab = 'engineer'"
         >
@@ -79,15 +80,18 @@ async function copyCode() {
       <ol v-show="tab === 'wordpress'" class="mt-3 max-w-[68ch] list-decimal space-y-1.5 pl-5 text-[14px] leading-relaxed print:!block">
         <li v-for="(step, i) in advice.wordpress" :key="i">{{ step }}</li>
       </ol>
-      <div v-show="tab === 'engineer'" class="relative mt-3 print:!block">
-        <pre class="overflow-x-auto rounded-md bg-ink p-4 pr-16 font-mono text-[12.5px] leading-relaxed text-[#e6e9f2]"><code>{{ advice.engineer }}</code></pre>
-        <button
-          type="button"
-          class="no-print absolute right-2 top-2 rounded-sm bg-white/10 px-2 py-0.5 text-[12px] text-white hover:bg-white/20"
-          @click="copyCode"
-        >
-          {{ copied ? '已複製' : '複製' }}
-        </button>
+      <div v-show="tab === 'engineer'" class="mt-3 overflow-hidden rounded-md bg-ink print:!block">
+        <!-- 複製鈕自成一列，窄螢幕才不會蓋住程式碼 -->
+        <div class="no-print flex justify-end px-2 pt-2">
+          <button
+            type="button"
+            class="rounded-sm bg-white/10 px-2 py-0.5 pointer-coarse:min-h-11 pointer-coarse:px-4 text-[12px] text-white hover:bg-white/20"
+            @click="copyCode"
+          >
+            {{ copied ? '已複製' : '複製' }}
+          </button>
+        </div>
+        <pre class="overflow-x-auto px-4 pb-4 pt-1 print:pt-4 font-mono text-[12.5px] leading-relaxed text-[#e6e9f2]"><code>{{ advice.engineer }}</code></pre>
       </div>
     </div>
   </article>

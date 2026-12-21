@@ -96,15 +96,15 @@ async function copyReport() {
     </div>
 
     <!-- 摘要與匯出：桌機固定在右側，手機排到最後 -->
-    <aside class="space-y-4 lg:sticky lg:top-6">
+    <aside class="grid gap-4 sm:grid-cols-2 lg:sticky lg:top-6 lg:grid-cols-1 print:block">
       <div class="no-print rounded-lg border border-line bg-surface p-5">
         <h2 class="text-[16px] font-bold">把報告交給工程師</h2>
         <p class="mt-1 text-[13px] leading-relaxed text-ink-soft">複製成文字貼到 LINE 或 Email，或存成 PDF 留著對照。</p>
         <div class="mt-4 grid gap-2">
-          <button type="button" class="h-10 rounded-md bg-cobalt px-4 font-bold text-white hover:bg-cobalt-deep" @click="copyReport">
+          <button type="button" class="h-11 rounded-md bg-cobalt px-4 font-bold text-white hover:bg-cobalt-deep" @click="copyReport">
             {{ copyState === 'done' ? '已複製 ✓' : copyState === 'fail' ? '複製失敗，請改用列印' : '複製報告' }}
           </button>
-          <button type="button" class="h-10 rounded-md border border-line-strong bg-surface px-4 font-bold hover:border-ink-soft" @click="printReport">
+          <button type="button" class="h-11 rounded-md border border-line-strong bg-surface px-4 font-bold hover:border-ink-soft" @click="printReport">
             列印／存 PDF
           </button>
         </div>
