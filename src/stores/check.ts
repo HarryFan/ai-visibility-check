@@ -4,7 +4,7 @@ import { DEMO_SITES, XSS_TEST_SITE, type DemoSite } from '../../shared/fixtures'
 import type { Report } from '../../shared/types'
 import { ClientError, requestCheck } from '../lib/api'
 
-type Phase = 'idle' | 'checking' | 'revealing' | 'done' | 'error'
+export type Phase = 'idle' | 'checking' | 'revealing' | 'done' | 'error'
 
 interface State {
   phase: Phase

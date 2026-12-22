@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, ref, watch } from 'vue'
+import { defineAsyncComponent, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { CHECK_LABELS, CHECK_ORDER } from '../shared/analyze'
 import { useCheckStore } from './stores/check'
 import UrlForm from './components/UrlForm.vue'
@@ -9,6 +9,14 @@ import ErrorPanel from './components/ErrorPanel.vue'
 import ReportView from './components/ReportView.vue'
 
 const store = useCheckStore()
+// 主動畫只給電腦版：手機與平板不渲染，也不會下載動畫程式
+const CrawlerScene = defineAsyncComponent(() => import('./components/CrawlerScene.vue'))
+const desktop = window.matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)')
+const showScene = ref(desktop.matches)
+const onDesktopChange = (e: MediaQueryListEvent) => (showScene.value = e.matches)
+desktop.addEventListener('change', onDesktopChange)
+onBeforeUnmount(() => desktop.removeEventListener('change', onDesktopChange))
+
 const groups = [
   { title: 'AI 進不進得來', ids: ['robots', 'noJsText', 'sitemap', 'llmsTxt'] },
   { title: 'AI 讀不讀得懂', ids: ['title', 'description', 'headings', 'lang'] },
@@ -23,7 +31,9 @@ watch(
     if (phase !== 'checking') return
     await nextTick()
     const top = stage.value?.getBoundingClientRect().top ?? 0
-    if (top >= 0 && top <= window.innerHeight * 0.6) return
+    // 電腦版的主動畫就在上方演出檢查過程，盡量不要把它捲走
+    const limit = showScene.value ? 0.8 : 0.6
+    if (top >= 0 && top <= window.innerHeight * limit) return
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     stage.value?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
   },
@@ -45,13 +55,22 @@ watch(
     </header>
 
     <main class="mx-auto max-w-6xl px-page pb-16">
-      <section class="no-print max-w-[720px] pb-8 pt-10 sm:pt-16 short:pb-6 short:pt-5">
-        <h1 class="text-[30px] font-extrabold leading-[1.15] tracking-tight sm:text-[40px]">AI 看得到你嗎？</h1>
-        <p class="mt-3 max-w-[60ch] text-[16px] leading-relaxed text-ink-soft">
-          貼上網址，一分鐘看懂 ChatGPT、Gemini、Perplexity 這類 AI 搜尋讀不讀得懂你的網站，以及先改哪三件事。
-        </p>
-        <div class="mt-7 short:mt-4"><UrlForm /></div>
-        <div class="mt-1"><DemoPicker /></div>
+      <section
+        class="no-print pb-8 pt-10 sm:pt-16 short:pb-6 short:pt-5"
+        :class="showScene ? 'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-12 pb-14 pt-20' : 'max-w-[720px]'"
+      >
+        <div>
+          <h1
+            class="font-extrabold leading-[1.08] tracking-[-0.02em]"
+            :class="showScene ? 'text-[clamp(44px,4.6vw,60px)]' : 'text-[30px] sm:text-[40px]'"
+          >AI 看得到你嗎？</h1>
+          <p class="mt-4 max-w-[60ch] text-[16px] leading-relaxed text-ink-soft" :class="showScene && 'text-[17px]'">
+            貼上網址，一分鐘看懂 ChatGPT、Gemini、Perplexity 這類 AI 搜尋讀不讀得懂你的網站，以及先改哪三件事。
+          </p>
+          <div class="mt-7 short:mt-4"><UrlForm /></div>
+          <div class="mt-1"><DemoPicker /></div>
+        </div>
+        <CrawlerScene v-if="showScene" />
       </section>
 
       <div ref="stage" class="scroll-mt-4 space-y-6">

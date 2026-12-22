@@ -44,6 +44,10 @@ body { font-family: var(--font-sans); font-size: 15px; line-height: 1.7; -webkit
 h1, h2, h3 { text-wrap: balance; }
 p { text-wrap: pretty; }
 .num { font-variant-numeric: tabular-nums; }
+/* 瀏覽器預設的部分也套用設計規範 */
+::selection { background: var(--color-cobalt-soft); color: var(--color-ink); }
+input, textarea { caret-color: var(--color-cobalt); }
+html { scrollbar-color: var(--color-line-strong) var(--color-canvas); }
 
 /* 檢查中：網址列下緣的掃描線（回應「開始健檢」這個動作） */
 @keyframes scan { from { transform: translateX(-100%); } to { transform: translateX(400%); } }
