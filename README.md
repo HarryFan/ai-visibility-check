@@ -87,7 +87,8 @@ AI 爬蟲有沒有被擋（robots.txt，分「搜尋用」與「訓練用」爬�
 - **一個畫面、一條路**：使用者只要做一件事（貼網址），所以首頁只有一個輸入框，不做選單、不做登入。結果直接出現在同一頁下方，不換頁。
 - **輸入框做成瀏覽器網址列**：老闆一看就知道要貼什麼；檢查完，同一條網址列變成報告抬頭，提醒「這是 AI 讀到的樣子」。
 - **先給結論，再給細節**：報告第一屏是分數和一句白話結論，接著是「先改這三項」，其他 8 項收在後面。老闆看前三項就夠，工程師再往下看。
-- **分數條按配分切段**：哪一段是紅的，就知道分數扣在哪裡，不用讀完 11 項。
+- **分數條按配分切段**：哪一段是紅的，就知道分數扣在哪裡；滑過或點一下，直接看到狀況和怎麼改。
+- **主動畫就是檢查結果**：電腦版首頁右側用 PixiJS 演出 AI 爬蟲讀網頁，區塊顏色對應 11 項結果。手機以效能優先，完全不下載動畫程式；電腦版也等瀏覽器有空才載入，載入失敗或設定「減少動態」時改顯示靜態圖。
 - **改法分兩個頁籤**：「WordPress 怎麼改」給老闆自己動手，「給工程師」直接是程式碼，可以複製貼給接案工程師。
 - **錯誤畫面一定給下一步**：每種錯誤都說明原因，並提供「再試一次」「換一個網址」或「改用示範資料」。
 
@@ -102,13 +103,14 @@ AI 爬蟲有沒有被擋（robots.txt，分「搜尋用」與「訓練用」爬�
 
 ## 技術與架構
 
-Vue 3 + TypeScript + Vite + Tailwind CSS 4 + Pinia，後端是一支 Netlify Function。
+Vue 3 + TypeScript + Vite + Tailwind CSS 4 + Pinia，電腦版動畫用 PixiJS 8，後端是一支 Netlify Function。
 
 ```
 src/                     前端
   components/            UrlForm、ProgressPanel、ErrorPanel、ReportView、CheckItem…
   stores/check.ts        Pinia：idle → checking → revealing → done / error
   lib/api.ts             呼叫 /api/check，把各種失敗整理成使用者看得懂的錯誤
+  lib/crawlerScene.ts    首頁光點動畫（PixiJS，只在電腦版動態載入）
   lib/url.ts             前端格式檢查（只負責提示，不負責安全）
 shared/                  前後端共用
   analyze.ts             11 項檢查的核心邏輯（純函式、不連網，方便測試）
