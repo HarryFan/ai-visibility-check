@@ -301,17 +301,18 @@ shared/analyze（純函式，示範模式由前端直接呼叫）
 
 ## 9. 驗收與測試對照
 
-2026-12-21 執行：96 個測試全部通過，型別檢查與打包成功。
+2026-12-22 執行：105 個測試全部通過，型別檢查與打包成功。
 
 | 規格 | 自動測試 | 缺口 |
 | --- | --- | --- |
 | 4 檢查規則 | `analyze.test.ts`、`robots.test.ts` | — |
 | 4.5 sitemap、6 抓取流程 | `handler.test.ts`（假的抓取器） | 真實連線的時限、截斷、轉址上限 |
-| 5 API | `handler.test.ts` | 502、504、500 回應 |
+| 5 API | `handler.test.ts`；前端對錯誤回應的判斷在 `store.test.ts` | 後端 502、504、500 回應 |
 | S1–S5 SSRF | `ssrf.test.ts`、`handler.test.ts` | 轉址到內網的完整流程 |
 | S8 限流 | `rateLimit.test.ts`、`handler.test.ts` | 平台層要部署後才能驗證 |
 | F3 匯出 | `report.test.ts` | 剪貼簿與列印 |
-| F1、F2、F4、F5、F6、狀態 | 無 | 只有 README 的手動驗收步驟 |
+| 狀態、F4 錯誤與重試 | `store.test.ts`（假的 fetch 與計時器） | 畫面本身 |
+| F1、F2、F5、F6 | 無 | 只有 README 的手動驗收步驟 |
 
 ## 10. 已知問題
 
@@ -325,7 +326,6 @@ shared/analyze（純函式，示範模式由前端直接呼叫）
 | K6 | `Disallow: /$` 沒算擋首頁；`Allow: /*` 不會抵銷 `Disallow: /` | 少見寫法誤判 | 已重現 |
 | K7 | 輸入 `example.com:8080` 會提示「只支援 http／https」，原因不對 | 提示誤導 | 已重現 |
 | K8 | 網頁轉址的 `Location` 格式錯誤時，回 500 而不是可理解的錯誤 | 錯誤訊息不清楚 | 程式碼 |
-| K9 | `SERVER_ERROR` 沒有對應的下一步說明 | 不符合 F4 | 程式碼 |
 | K10 | Big5 網站的中文會變成亂碼 | 字數與語系誤判 | 程式碼 |
 
 ### 文件與程式不一致
