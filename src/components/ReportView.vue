@@ -54,7 +54,7 @@ async function copyReport() {
           </p>
           <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p class="text-[13px] text-ink-soft">AI 能見度分數</p>
+              <p class="text-[13px] text-ink-soft outline-none" tabindex="-1" data-focus-target>AI 能見度分數</p>
               <div class="mt-1 flex items-baseline gap-2" role="img" :aria-label="`總分 ${report.score} 分，滿分 100`">
                 <span class="num text-[56px] font-extrabold leading-none tracking-[-0.03em] sm:text-[72px]">{{ shownScore }}</span>
                 <span class="num text-[15px] text-ink-soft">／100</span>

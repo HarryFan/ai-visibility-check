@@ -36,6 +36,12 @@ const tips: Record<string, string> = {
   SERVER_ERROR: '通常是暫時的問題，過一下再按「再試一次」；一直失敗可以先用示範資料體驗。',
 }
 
+/** 換一個網址：清掉結果，焦點回到網址列 */
+function restart() {
+  store.reset()
+  document.getElementById('url')?.focus()
+}
+
 const canRetry = computed(() => !['INVALID_URL', 'BLOCKED_HOST', 'NOT_HTML'].includes(store.error?.code || ''))
 </script>
 
@@ -44,7 +50,7 @@ const canRetry = computed(() => !['INVALID_URL', 'BLOCKED_HOST', 'NOT_HTML'].inc
     <div class="flex gap-4 p-5 sm:p-6">
       <span class="mt-0.5 grid size-8 shrink-0 place-items-center rounded-md bg-fail-bg font-bold text-fail" aria-hidden="true">✕</span>
       <div class="min-w-0 flex-1">
-        <h2 class="text-[17px] font-bold">檢查沒有完成</h2>
+        <h2 class="text-[17px] font-bold outline-none" tabindex="-1" data-focus-target>檢查沒有完成</h2>
         <p class="mt-1 font-medium">{{ store.error.message }}</p>
         <p class="mt-1 text-[14px] text-ink-soft">{{ tips[store.error.code] }}</p>
         <div class="mt-4 flex flex-wrap gap-2 no-print">
@@ -57,7 +63,7 @@ const canRetry = computed(() => !['INVALID_URL', 'BLOCKED_HOST', 'NOT_HTML'].inc
           >
             {{ wait > 0 ? `${wait} 秒後可以再試` : '再試一次' }}
           </button>
-          <button type="button" class="h-11 rounded-md border border-line-strong bg-surface px-5 font-medium hover:border-ink-soft" @click="store.reset()">
+          <button type="button" class="h-11 rounded-md border border-line-strong bg-surface px-5 font-medium hover:border-ink-soft" @click="restart">
             換一個網址
           </button>
           <button

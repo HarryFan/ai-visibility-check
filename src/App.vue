@@ -28,6 +28,12 @@ const stage = ref<HTMLElement>()
 watch(
   () => store.phase,
   async (phase) => {
+    // 結果或錯誤出來時，鍵盤與螢幕報讀的焦點移到那一區（送出鈕停用後焦點會掉回頁首）
+    if (phase === 'done' || phase === 'error') {
+      await nextTick()
+      stage.value?.querySelector<HTMLElement>('[data-focus-target]')?.focus({ preventScroll: true })
+      return
+    }
     if (phase !== 'checking') return
     await nextTick()
     const top = stage.value?.getBoundingClientRect().top ?? 0

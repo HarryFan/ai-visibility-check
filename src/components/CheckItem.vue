@@ -11,6 +11,15 @@ const tab = ref<'wordpress' | 'engineer'>('wordpress')
 const copied = ref(false)
 const advice = ADVICE[props.check.id]
 const panelId = `panel-${props.check.id}-${props.rank ?? 'all'}`
+const TABS = ['wordpress', 'engineer'] as const
+
+/** 頁籤：左右方向鍵切換，焦點跟著移動（WAI-ARIA Tabs 模式） */
+function onTabKey(e: KeyboardEvent) {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
+  e.preventDefault()
+  tab.value = TABS[(TABS.indexOf(tab.value) + 1) % TABS.length]
+  document.getElementById(`${panelId}-tab-${tab.value}`)?.focus()
+}
 
 async function copyCode() {
   try {
@@ -55,11 +64,14 @@ async function copyCode() {
 
     <div v-show="open" :id="panelId" class="px-4 pb-5 sm:px-5 print:!block print:pb-3" :class="rank ? 'sm:pl-14' : ''">
       <p class="max-w-[68ch] text-[14px] leading-relaxed">{{ advice.why }}</p>
-      <div class="no-print mt-4 flex gap-5 border-b border-line text-[14px]" role="tablist">
+      <div class="no-print mt-4 flex gap-5 border-b border-line text-[14px]" role="tablist" aria-label="改法" @keydown="onTabKey">
         <button
           type="button"
           role="tab"
+          :id="`${panelId}-tab-wordpress`"
           :aria-selected="tab === 'wordpress'"
+          :aria-controls="`${panelId}-wordpress`"
+          :tabindex="tab === 'wordpress' ? 0 : -1"
           class="-mb-px border-b-2 pb-2 pointer-coarse:min-h-11 pointer-coarse:pt-2"
           :class="tab === 'wordpress' ? 'border-cobalt font-bold text-ink' : 'border-transparent text-ink-soft hover:text-ink'"
           @click="tab = 'wordpress'"
@@ -69,7 +81,10 @@ async function copyCode() {
         <button
           type="button"
           role="tab"
+          :id="`${panelId}-tab-engineer`"
           :aria-selected="tab === 'engineer'"
+          :aria-controls="`${panelId}-engineer`"
+          :tabindex="tab === 'engineer' ? 0 : -1"
           class="-mb-px border-b-2 pb-2 pointer-coarse:min-h-11 pointer-coarse:pt-2"
           :class="tab === 'engineer' ? 'border-cobalt font-bold text-ink' : 'border-transparent text-ink-soft hover:text-ink'"
           @click="tab = 'engineer'"
@@ -77,10 +92,10 @@ async function copyCode() {
           給工程師
         </button>
       </div>
-      <ol v-show="tab === 'wordpress'" class="mt-3 max-w-[68ch] list-decimal space-y-1.5 pl-5 text-[14px] leading-relaxed print:!block">
+      <ol v-show="tab === 'wordpress'" :id="`${panelId}-wordpress`" role="tabpanel" :aria-labelledby="`${panelId}-tab-wordpress`" class="mt-3 max-w-[68ch] list-decimal space-y-1.5 pl-5 text-[14px] leading-relaxed print:!block">
         <li v-for="(step, i) in advice.wordpress" :key="i">{{ step }}</li>
       </ol>
-      <div v-show="tab === 'engineer'" class="mt-3 overflow-hidden rounded-md bg-ink print:!block print:border print:border-line-strong print:bg-surface">
+      <div v-show="tab === 'engineer'" :id="`${panelId}-engineer`" role="tabpanel" :aria-labelledby="`${panelId}-tab-engineer`" class="mt-3 overflow-hidden rounded-md bg-ink print:!block print:border print:border-line-strong print:bg-surface">
         <!-- 複製鈕自成一列，窄螢幕才不會蓋住程式碼 -->
         <div class="no-print flex justify-end px-2 pt-2">
           <button
