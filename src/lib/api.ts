@@ -29,8 +29,9 @@ export async function requestCheck(url: string, signal?: AbortSignal): Promise<R
   try {
     data = JSON.parse(text)
   } catch {
-    // 本機只跑 vite、沒有跑 netlify dev 時，/api/check 會回 404 或 HTML
-    if (res.status === 404 || /^\s*</.test(text)) {
+    // 本機只跑 vite、沒有跑 netlify dev 時，/api/check 會回 404，或 200 的 HTML 首頁。
+    // 其他狀態碼的 HTML（例如部署後平台回的 502）當成伺服器錯誤，不誤報成「沒有啟動」
+    if (res.status === 404 || (res.ok && /^\s*</.test(text))) {
       throw new ClientError('NO_API', '檢查服務沒有啟動（本機請用 netlify dev），可以先用示範資料體驗')
     }
   }

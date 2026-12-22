@@ -33,6 +33,7 @@ const tips: Record<string, string> = {
   RATE_LIMITED: '為了避免被拿來大量掃描別人的網站，每分鐘最多檢查 5 次。',
   NETWORK: '確認網路連線後再試一次。',
   NO_API: '先用下方的示範資料體驗完整流程。',
+  SERVER_ERROR: '通常是暫時的問題，過一下再按「再試一次」；一直失敗可以先用示範資料體驗。',
 }
 
 const canRetry = computed(() => !['INVALID_URL', 'BLOCKED_HOST', 'NOT_HTML'].includes(store.error?.code || ''))

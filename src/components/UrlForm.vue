@@ -9,11 +9,12 @@ const input = ref('')
 const touched = ref(false)
 const result = computed(() => normalizeUrl(input.value))
 // 跑示範資料時，輸入框跟著顯示示範網址，避免畫面上網址對不起來
+// 同一個示範按第二次時 url 不會變，所以改看「開始檢查」這個時間點
 watch(
-  () => store.url,
-  (v) => {
-    if (store.source === 'demo' && v) {
-      input.value = v
+  () => store.phase,
+  (phase) => {
+    if (phase === 'checking' && store.source === 'demo' && store.url) {
+      input.value = store.url
       touched.value = false
     }
   },
