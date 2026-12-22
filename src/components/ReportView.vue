@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useCheckStore } from '../stores/check'
+import { useCountUp } from '../lib/countUp'
 import { scoreLevel, toMarkdown } from '../lib/report'
 import CheckItem from './CheckItem.vue'
 import ScoreBar from './ScoreBar.vue'
@@ -8,6 +9,7 @@ import BrowserDots from './BrowserDots.vue'
 
 const store = useCheckStore()
 const report = computed(() => store.report!)
+const shownScore = useCountUp(report.value.score)
 const level = computed(() => scoreLevel(report.value.score))
 const top = computed(() => report.value.topFixes.map((id) => report.value.checks.find((c) => c.id === id)!))
 const others = computed(() => report.value.checks.filter((c) => !report.value.topFixes.includes(c.id)))
@@ -40,8 +42,8 @@ async function copyReport() {
   <section class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start">
     <div class="min-w-0 space-y-6">
       <!-- 報告抬頭：同一條網址列，變成報告的抬頭 -->
-      <div class="print-break overflow-hidden rounded-lg border border-line bg-surface">
-        <div class="flex items-center gap-3 border-b border-line bg-canvas/60 px-4 py-2.5">
+      <div class="print-break rounded-lg border border-line bg-surface">
+        <div class="flex items-center gap-3 rounded-t-lg border-b border-line bg-canvas/60 px-4 py-2.5">
           <BrowserDots />
           <span class="min-w-0 flex-1 truncate text-[13px] text-ink-soft">{{ report.finalUrl }}</span>
           <span v-if="report.demo" class="shrink-0 rounded-sm bg-warn-bg px-2 py-0.5 text-[12px] font-bold text-warn">示範資料</span>
@@ -54,7 +56,7 @@ async function copyReport() {
             <div>
               <p class="text-[13px] text-ink-soft">AI 能見度分數</p>
               <div class="mt-1 flex items-baseline gap-2" role="img" :aria-label="`總分 ${report.score} 分，滿分 100`">
-                <span class="num text-[56px] font-extrabold leading-none tracking-tight">{{ report.score }}</span>
+                <span class="num text-[56px] font-extrabold leading-none tracking-[-0.03em] sm:text-[72px]">{{ shownScore }}</span>
                 <span class="num text-[15px] text-ink-soft">／100</span>
               </div>
             </div>
@@ -65,11 +67,11 @@ async function copyReport() {
           </div>
           <div class="mt-5">
             <ScoreBar :checks="report.checks" />
-            <p class="num mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+            <p class="num flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
               <span class="text-pass">✓ 通過 {{ counts.pass }}</span>
               <span class="text-warn">! 建議改善 {{ counts.warn }}</span>
               <span class="text-fail">✕ 未通過 {{ counts.fail }}</span>
-              <span class="text-ink-soft">色條長度＝該項配分</span>
+              <span class="text-ink-soft">色條長度＝該項配分，點或滑過看怎麼改</span>
             </p>
           </div>
           <p v-if="report.truncated" class="mt-3 text-[13px] text-ink-soft">網頁檔案很大，只讀了前 1.5 MB。</p>

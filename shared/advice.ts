@@ -3,6 +3,8 @@
 import type { CheckId } from './types'
 
 export interface Advice {
+  /** 一句話改法，給分數條的提示框用 */
+  short: string
   why: string
   wordpress: string[]
   engineer: string
@@ -10,6 +12,7 @@ export interface Advice {
 
 export const ADVICE: Record<CheckId, Advice> = {
   robots: {
+    short: '把 robots.txt 裡擋住 AI 爬蟲的「Disallow: /」刪掉。',
     why: 'robots.txt 是網站給爬蟲的「門禁表」。如果把 ChatGPT、Perplexity 的搜尋爬蟲擋在門外，AI 搜尋就讀不到你的網站，也不會推薦你。',
     wordpress: [
       '到「設定 → 閱讀」，確認沒有勾選「阻擋搜尋引擎索引這個網站」。',
@@ -29,6 +32,7 @@ Allow: /
 Sitemap: https://你的網域/sitemap.xml`,
   },
   noJsText: {
+    short: '把品牌介紹、服務項目直接寫進網頁，不要全靠 JavaScript 產生。',
     why: '很多 AI 爬蟲不會執行 JavaScript。如果網站內容要等 JavaScript 跑完才出現，爬蟲看到的就是一張白紙。',
     wordpress: [
       'WordPress 預設是伺服器產生內容，通常沒問題。',
@@ -40,6 +44,7 @@ Sitemap: https://你的網域/sitemap.xml`,
 <!-- 至少讓首頁的 <h1>、品牌介紹、服務項目直接出現在 HTML 原始碼裡 -->`,
   },
   title: {
+    short: '寫 8～60 個字的標題，包含品牌名稱和你提供什麼。',
     why: '網頁標題是 AI 和搜尋引擎判斷「這頁在講什麼」的第一個線索，也是搜尋結果裡最顯眼的那行字。',
     wordpress: [
       '到「設定 → 一般」填好網站標題與標語。',
@@ -49,6 +54,7 @@ Sitemap: https://你的網域/sitemap.xml`,
     engineer: `<title>品牌名｜主要服務｜地區</title>`,
   },
   description: {
+    short: '寫 50～120 個字：你是誰、提供什麼、適合誰。',
     why: '網頁描述是一段給 AI 和搜尋引擎看的自我介紹。寫清楚你是誰、提供什麼、在哪裡，AI 比較容易正確引用你。',
     wordpress: [
       '在 Yoast SEO 或 Rank Math 的「Meta 描述」欄位填寫。',
@@ -57,6 +63,7 @@ Sitemap: https://你的網域/sitemap.xml`,
     engineer: `<meta name="description" content="台北大安的自家烘焙咖啡豆專賣店，每週新鮮烘焙，提供單品豆與掛耳包宅配。">`,
   },
   jsonLd: {
+    short: '加上 JSON-LD，標明店名、網址、地址等資料，並確認格式正確。',
     why: '結構化資料是用 AI 看得懂的格式，告訴它「這是一家店、地址在哪、營業時間、聯絡方式」。少了它，AI 只能靠猜。',
     wordpress: [
       'Yoast SEO、Rank Math 都會自動產生基本的結構化資料，先確認外掛有開。',
@@ -75,6 +82,7 @@ Sitemap: https://你的網域/sitemap.xml`,
 </script>`,
   },
   lang: {
+    short: '把 <html> 的 lang 改成 zh-Hant-TW。',
     why: '網站語系告訴 AI「這個網站是給誰看的」。內容是繁體中文、卻標成英文或簡體，AI 可能用錯的語言理解或推薦你。',
     wordpress: [
       '到「設定 → 一般 → 網站介面語言」，選「繁體中文」。',
@@ -83,6 +91,7 @@ Sitemap: https://你的網域/sitemap.xml`,
     engineer: `<html lang="zh-Hant-TW">`,
   },
   headings: {
+    short: '一頁只留一個 H1 講主題，各段落標題用 H2。',
     why: '標題階層像書的目錄。一頁一個 H1 講主題，H2 分段落，AI 才抓得到重點。',
     wordpress: [
       '在區塊編輯器裡，首頁最大的那行標題設成「標題 1（H1）」，其他段落標題用「標題 2」。',
@@ -93,11 +102,13 @@ Sitemap: https://你的網域/sitemap.xml`,
 <h2>門市資訊</h2>`,
   },
   canonical: {
+    short: '加上 canonical，指向這一頁自己的正式網址。',
     why: '同一頁常有好幾個網址（有沒有 www、有沒有追蹤參數）。canonical 告訴 AI 哪一個才是正本，避免分數被拆散。',
     wordpress: ['Yoast SEO、Rank Math 會自動加上 canonical，確認外掛有啟用即可。'],
     engineer: `<link rel="canonical" href="https://你的網域/">`,
   },
   openGraph: {
+    short: '補齊分享用的標題、描述和圖片。',
     why: '分享到 LINE、Facebook 時顯示的標題、描述、圖片就是 Open Graph。有些 AI 工具也會參考它來理解頁面。',
     wordpress: [
       '在 Yoast SEO 的「社群」分頁，或 Rank Math 的「社群媒體」設定，上傳預設分享圖片（建議 1200×630）。',
@@ -107,6 +118,7 @@ Sitemap: https://你的網域/sitemap.xml`,
 <meta property="og:image" content="https://你的網域/og.jpg">`,
   },
   sitemap: {
+    short: '產生 sitemap，並把網址寫進 robots.txt。',
     why: '網站地圖是一份「我有哪些頁面」的清單，幫爬蟲更快找到你所有的頁面。',
     wordpress: [
       'WordPress 5.5 以後內建 /wp-sitemap.xml；Yoast 會改成 /sitemap_index.xml。',
@@ -116,6 +128,7 @@ Sitemap: https://你的網域/sitemap.xml`,
 Sitemap: https://你的網域/sitemap.xml`,
   },
   llmsTxt: {
+    short: '在網站根目錄放一份 llms.txt，簡介網站和重要頁面。',
     why: 'llms.txt 是給 AI 看的網站簡介，用條列方式說明網站有哪些重要內容。目前還在提案階段，不是每家 AI 都會讀，但加了不吃虧。',
     wordpress: [
       '可以用支援 llms.txt 的外掛產生，或請工程師上傳一個純文字檔到網站根目錄。',

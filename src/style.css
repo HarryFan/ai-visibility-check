@@ -49,7 +49,12 @@ p { text-wrap: pretty; }
 @keyframes scan { from { transform: translateX(-100%); } to { transform: translateX(400%); } }
 .scanline { animation: scan 1.4s cubic-bezier(.4,0,.2,1) infinite; }
 
+/* 分數條由左往右長出來，跟總分一起出現 */
+@keyframes score-grow { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.score-grow { animation: score-grow .7s cubic-bezier(.2,.7,.2,1); }
+
 @media print {
+  .score-grow { animation: none; }
   /* 分數條、狀態標籤靠底色傳達資訊：使用者沒勾「列印背景」也要印出來 */
   *, *::before, *::after { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   h1, h2, h3 { break-after: avoid; }
