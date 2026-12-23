@@ -244,6 +244,7 @@ HTTP 200，內容為 `Report`。型別以 `shared/types.ts` 為準。
 | `INVALID_URL` | 405 | 不是 POST |
 | `BLOCKED_HOST` | 400 | 內部網路，或 port 不是 80／443 |
 | `NOT_HTML` | 422 | 回應的不是 HTML |
+| `TOO_COMPLEX` | 422 | 網頁分析超過 3 秒，或標籤巢狀太深 |
 | `RATE_LIMITED` | 429 | 超過限流，附 `Retry-After` |
 | `SERVER_ERROR` | 500 | 未預期的錯誤，不對外顯示細節 |
 | `UNREACHABLE` | 502 | 連不上或 DNS 查不到 |
@@ -261,7 +262,8 @@ HTTP 200，內容為 `Report`。型別以 `shared/types.ts` 為準。
 | robots.txt、llms.txt、sitemap | 各 4 秒（4.5 第 2 步為 2.5 秒） | 200 KB | 2 次 | 只影響該項 |
 
 - 時限包含轉址。超過大小時截斷，不算失敗。
-- 順序：網頁 → robots.txt 與 llms.txt 並行 → sitemap。最長約 18.5 秒，低於前端的 20 秒。
+- 順序：網頁 → robots.txt 與 llms.txt 並行 → sitemap。抓取最長約 18.5 秒，低於前端的 20 秒。
+- 抓完後的分析另外限時 3 秒，超過就中斷並回 `TOO_COMPLEX`。抓取與分析都接近上限時會超過 20 秒，前端先顯示 `TIMEOUT`。
 - 小檔案從網頁**轉址後**的網域抓取。
 - 內容一律以 UTF-8 解讀，不執行 JavaScript。
 - User-Agent：`AIVisibilityCheck/0.1 (+MVP; homepage only)`。
@@ -301,13 +303,14 @@ shared/analyze（純函式，示範模式由前端直接呼叫）
 
 ## 9. 驗收與測試對照
 
-2026-12-22 執行：105 個測試全部通過，型別檢查與打包成功。
+2026-12-23 執行：111 個測試全部通過，型別檢查與打包成功。
 
 | 規格 | 自動測試 | 缺口 |
 | --- | --- | --- |
 | 4 檢查規則 | `analyze.test.ts`、`robots.test.ts` | — |
 | 4.5 sitemap、6 抓取流程 | `handler.test.ts`（假的抓取器） | 真實連線的時限、截斷、轉址上限 |
-| 5 API | `handler.test.ts`；前端對錯誤回應的判斷在 `store.test.ts` | 後端 502、504、500 回應 |
+| 6 分析時限 | `complexHtml.test.ts` | 部署環境的實際速度 |
+| 5 API | `handler.test.ts`、`complexHtml.test.ts`；前端對錯誤回應的判斷在 `store.test.ts` | 後端 502、504 回應 |
 | S1–S5 SSRF | `ssrf.test.ts`、`handler.test.ts` | 轉址到內網的完整流程 |
 | S8 限流 | `rateLimit.test.ts`、`handler.test.ts` | 平台層要部署後才能驗證 |
 | F3 匯出 | `report.test.ts` | 剪貼簿與列印 |

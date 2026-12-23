@@ -1,8 +1,8 @@
-// 一次健檢：抓輸入的那一頁，再到同一個網站抓 robots.txt、llms.txt、sitemap，最後交給 analyze()。
+// 一次健檢：抓輸入的那一頁，再到同一個網站抓 robots.txt、llms.txt、sitemap，最後交給 analyze()（有時限）。
 // 只抓那一頁、這幾個檔案與 robots.txt 宣告的 sitemap（最多 3 個），不會爬整個網站。
-import { analyze } from '../shared/analyze'
 import { parseRobots } from '../shared/robots'
-import type { FetchedText, Report } from '../shared/types'
+import type { AnalyzeInput, FetchedText, Report } from '../shared/types'
+import { ANALYZE_LIMIT_MS, analyzeWithLimit } from './analyzeWithLimit'
 import { CheckError } from './ssrf'
 import { safeFetch, type SafeFetchResult } from './safeFetch'
 
@@ -40,7 +40,11 @@ function resolveUrl(href: string, base: string): string {
   }
 }
 
-export async function runCheck(inputUrl: string, fetcher: Fetcher = safeFetch): Promise<Report> {
+export async function runCheck(
+  inputUrl: string,
+  fetcher: Fetcher = safeFetch,
+  analyzeLimitMs = ANALYZE_LIMIT_MS,
+): Promise<Report> {
   const page = await fetcher(inputUrl)
   if (page.status >= 400) {
     throw new CheckError('HTTP_ERROR', `網站回應錯誤代碼 ${page.status}`)
@@ -83,7 +87,7 @@ export async function runCheck(inputUrl: string, fetcher: Fetcher = safeFetch): 
     sitemapUrl = await findCommonSitemap()
   }
 
-  return analyze({
+  const input: AnalyzeInput = {
     inputUrl,
     finalUrl: page.finalUrl,
     html: page.body,
@@ -93,5 +97,6 @@ export async function runCheck(inputUrl: string, fetcher: Fetcher = safeFetch): 
     brokenSitemapUrl,
     sitemapFetchFailed,
     truncated: page.truncated,
-  })
+  }
+  return analyzeWithLimit(input, analyzeLimitMs)
 }

@@ -32,7 +32,7 @@ npx netlify dev
 ### 其他指令
 
 ```bash
-npm test            # 105 個測試
+npm test            # 111 個測試
 npm run typecheck   # 只做型別檢查
 npm run build       # 型別檢查＋打包到 dist/
 ```
@@ -121,9 +121,10 @@ server/                  只在後端執行
   ssrf.ts                網址與 IP 檢查
   safeFetch.ts           安全抓網頁：限時間、大小、轉址次數
   runCheck.ts            抓輸入的那一頁、robots.txt、llms.txt、sitemap
+  analyzeWithLimit.ts    分析限時 3 秒，擋下故意做壞的 HTML
   rateLimit.ts           程式層限流（第二道）
 netlify/functions/check.ts   POST /api/check，平台層限流（第一道）
-tests/                   Vitest，105 個測試（含狀態管理）
+tests/                   Vitest，111 個測試（含狀態管理）
 ```
 
 **為什麼一定要有後端**：瀏覽器不能直接讀別人的網站（CORS 會擋），所以抓網頁一定要經過伺服器。

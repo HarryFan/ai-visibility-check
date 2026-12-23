@@ -77,6 +77,7 @@ export type ApiErrorCode =
   | 'UNREACHABLE'
   | 'TOO_MANY_REDIRECTS'
   | 'NOT_HTML'
+  | 'TOO_COMPLEX'
   | 'HTTP_ERROR'
   | 'RATE_LIMITED'
   | 'SERVER_ERROR'

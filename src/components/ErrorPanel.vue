@@ -29,6 +29,7 @@ const tips: Record<string, string> = {
   UNREACHABLE: '確認網址有沒有打錯，或網站是不是暫時關閉。',
   TOO_MANY_REDIRECTS: '網站一直轉址，可能是設定問題，請工程師檢查轉址規則。',
   NOT_HTML: '請輸入網頁的網址，不是圖片或檔案的網址。',
+  TOO_COMPLEX: '網頁原始碼可能有大量沒關閉或重複的標籤，請工程師檢查。',
   HTTP_ERROR: '網站回應錯誤，可能需要登入、或網頁暫時壞掉。',
   RATE_LIMITED: '為了避免被拿來大量掃描別人的網站，每分鐘最多檢查 5 次。',
   NETWORK: '確認網路連線後再試一次。',
@@ -42,7 +43,7 @@ function restart() {
   document.getElementById('url')?.focus()
 }
 
-const canRetry = computed(() => !['INVALID_URL', 'BLOCKED_HOST', 'NOT_HTML'].includes(store.error?.code || ''))
+const canRetry = computed(() => !['INVALID_URL', 'BLOCKED_HOST', 'NOT_HTML', 'TOO_COMPLEX'].includes(store.error?.code || ''))
 </script>
 
 <template>

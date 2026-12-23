@@ -16,6 +16,7 @@ const STATUS: Record<CheckError['code'], number> = {
   UNREACHABLE: 502,
   TOO_MANY_REDIRECTS: 502,
   NOT_HTML: 422,
+  TOO_COMPLEX: 422,
   HTTP_ERROR: 502,
 }
 

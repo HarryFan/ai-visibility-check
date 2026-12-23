@@ -13,6 +13,7 @@ export class CheckError extends Error {
       | 'UNREACHABLE'
       | 'TOO_MANY_REDIRECTS'
       | 'NOT_HTML'
+      | 'TOO_COMPLEX'
       | 'HTTP_ERROR',
     message: string,
   ) {
