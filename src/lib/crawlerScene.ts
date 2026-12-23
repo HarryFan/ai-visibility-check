@@ -6,8 +6,8 @@ import type { CheckId, CheckStatus } from '../../shared/types'
 import type { Phase } from '../stores/check'
 import { BLOCKS, SCENE, type Block } from './sceneLayout'
 
-const COBALT = 0x2f4bdb
-const STATUS_COLOR: Record<CheckStatus, number> = { pass: 0x1e7a52, warn: 0xd9a23a, fail: 0xb4302a }
+const ACCENT = 0x0e93a3
+const STATUS_COLOR: Record<CheckStatus, number> = { pass: 0x1c6e34, warn: 0xd9a23a, fail: 0xa8323f }
 const TRAIL = 16
 const SPEED: Record<Phase, number> = { idle: 1.1, checking: 3.4, revealing: 3.8, done: 0.8, error: 0 }
 
@@ -63,7 +63,7 @@ export async function createCrawlerScene(host: HTMLElement, zoom = 1): Promise<C
     const dots = Array.from({ length: TRAIL }, (_, n) => {
       const s = new Sprite(texture)
       s.anchor.set(0.5)
-      s.tint = COBALT
+      s.tint = ACCENT
       s.scale.set(0.42 * (1 - n / TRAIL) + 0.06)
       s.alpha = 0.95 * (1 - n / TRAIL) ** 1.6
       dotLayer.addChild(s)
@@ -117,8 +117,8 @@ export async function createCrawlerScene(host: HTMLElement, zoom = 1): Promise<C
       if (!chase && dist < 7) {
         if (c.rest <= 0) {
           c.rest = phase === 'checking' ? 90 : 520
-          glow(c.target, COBALT, phase === 'checking' ? 0.9 : 0.6)
-          if (phase === 'checking') burst(c.target, COBALT, 4)
+          glow(c.target, ACCENT, phase === 'checking' ? 0.9 : 0.6)
+          if (phase === 'checking') burst(c.target, ACCENT, 4)
         }
         c.rest -= ms
         if (c.rest <= 0) pickTarget(c)

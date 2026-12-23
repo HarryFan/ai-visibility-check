@@ -51,7 +51,7 @@ const canRetry = computed(() => !['INVALID_URL', 'BLOCKED_HOST', 'NOT_HTML', 'TO
     <div class="flex gap-4 p-5 sm:p-6">
       <span class="mt-0.5 grid size-8 shrink-0 place-items-center rounded-md bg-fail-bg font-bold text-fail" aria-hidden="true">✕</span>
       <div class="min-w-0 flex-1">
-        <h2 class="text-[17px] font-bold outline-none" tabindex="-1" data-focus-target>檢查沒有完成</h2>
+        <h2 class="font-serif text-[22px] font-medium leading-snug outline-none" tabindex="-1" data-focus-target>檢查沒有完成</h2>
         <p class="mt-1 font-medium">{{ store.error.message }}</p>
         <p class="mt-1 text-[14px] text-ink-soft">{{ tips[store.error.code] }}</p>
         <div class="mt-4 flex flex-wrap gap-2 no-print">
@@ -59,18 +59,18 @@ const canRetry = computed(() => !['INVALID_URL', 'BLOCKED_HOST', 'NOT_HTML', 'TO
             v-if="canRetry"
             type="button"
             :disabled="wait > 0"
-            class="num h-11 rounded-md bg-cobalt px-5 font-bold text-white hover:bg-cobalt-deep disabled:cursor-not-allowed disabled:opacity-50"
+            class="num h-11 rounded-md bg-action px-5 font-semibold text-white hover:bg-action-deep disabled:cursor-not-allowed disabled:opacity-50"
             @click="store.retry()"
           >
             {{ wait > 0 ? `${wait} 秒後可以再試` : '再試一次' }}
           </button>
-          <button type="button" class="h-11 rounded-md border border-line-strong bg-surface px-5 font-medium hover:border-ink-soft" @click="restart">
+          <button type="button" class="h-11 rounded-md bg-subtle px-5 font-medium transition-colors hover:bg-line" @click="restart">
             換一個網址
           </button>
           <button
             v-if="store.error.code === 'NO_API'"
             type="button"
-            class="h-11 rounded-md border border-line-strong bg-surface px-5 font-medium hover:border-ink-soft"
+            class="h-11 rounded-md bg-subtle px-5 font-medium transition-colors hover:bg-line"
             @click="store.runDemo('wp')"
           >
             改用示範資料

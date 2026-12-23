@@ -15,7 +15,7 @@ const store = useCheckStore()
         type="button"
         :disabled="store.busy"
         :title="s.note"
-        class="rounded-md border border-line bg-surface px-3 py-1.5 pointer-coarse:min-h-11 font-medium text-ink transition-colors hover:border-ink-soft disabled:opacity-50"
+        class="rounded-full border border-line-strong bg-surface px-3.5 py-1.5 pointer-coarse:min-h-11 font-medium text-ink transition-colors hover:border-ink-soft hover:bg-subtle disabled:opacity-50"
         @click="store.runDemo(s.id)"
       >
         {{ s.name }}
@@ -27,7 +27,7 @@ const store = useCheckStore()
         <button
           type="button"
           :disabled="store.busy"
-          class="rounded-md border border-dashed border-warn/60 bg-surface px-3 py-1.5 pointer-coarse:min-h-11 text-warn disabled:opacity-50"
+          class="rounded-full border border-dashed border-warn/60 bg-surface px-3 py-1.5 pointer-coarse:min-h-11 text-warn disabled:opacity-50"
           @click="store.runDemo('fail')"
         >
           模擬：網站逾時 → 重試成功
@@ -36,7 +36,7 @@ const store = useCheckStore()
           type="button"
           :disabled="store.busy"
           :title="XSS_TEST_SITE.note"
-          class="rounded-md border border-dashed border-fail/60 bg-surface px-3 py-1.5 pointer-coarse:min-h-11 text-fail disabled:opacity-50"
+          class="rounded-full border border-dashed border-fail/60 bg-surface px-3 py-1.5 pointer-coarse:min-h-11 text-fail disabled:opacity-50"
           @click="store.runDemo('xss')"
         >
           {{ XSS_TEST_SITE.name }}

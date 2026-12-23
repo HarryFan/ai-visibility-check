@@ -12,7 +12,7 @@ const icon: Record<CheckStatus, string> = { pass: '✓', warn: '!', fail: '✕' 
 </script>
 
 <template>
-  <span class="inline-flex shrink-0 items-center gap-1 rounded-sm px-2 py-0.5 text-[13px] font-bold leading-5" :class="style[status]">
+  <span class="inline-flex shrink-0 items-center gap-1 rounded-sm px-2 py-0.5 text-[13px] font-semibold leading-5" :class="style[status]">
     <span aria-hidden="true">{{ icon[status] }}</span>{{ STATUS_TEXT[status] }}
   </span>
 </template>

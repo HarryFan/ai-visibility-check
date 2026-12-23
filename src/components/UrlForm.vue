@@ -33,8 +33,8 @@ function submit() {
   <form class="no-print" novalidate @submit.prevent="submit">
     <label for="url" class="mb-2 block text-[13px] font-semibold text-ink-soft">你的網站網址</label>
     <div
-      class="relative flex flex-col gap-2 overflow-hidden rounded-lg border bg-surface p-2 shadow-[var(--shadow-bar)] transition-colors sm:flex-row sm:items-center"
-      :class="message ? 'border-fail' : 'border-line-strong focus-within:border-cobalt'"
+      class="relative flex flex-col gap-2 overflow-hidden rounded-bar border bg-surface p-2.5 shadow-[var(--shadow-bar)] transition-[border-color,box-shadow] sm:flex-row sm:items-center"
+      :class="message ? 'border-fail' : 'border-line-strong has-[input:focus]:border-accent has-[input:focus]:ring-3 has-[input:focus]:ring-accent-soft'"
     >
       <div class="flex min-w-0 flex-1 items-center gap-3 px-2">
         <BrowserDots />
@@ -58,12 +58,12 @@ function submit() {
       <button
         type="submit"
         :disabled="store.busy"
-        class="h-11 shrink-0 rounded-md bg-cobalt px-6 text-[15px] font-bold text-white transition-colors hover:bg-cobalt-deep disabled:cursor-wait disabled:opacity-70"
+        class="h-11 shrink-0 rounded-md bg-action px-6 text-[15px] font-semibold text-white transition-colors hover:bg-action-deep disabled:cursor-wait disabled:opacity-70"
       >
         {{ store.phase === 'checking' ? '檢查中…' : '開始健檢' }}
       </button>
       <span v-if="store.phase === 'checking'" class="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 overflow-hidden" aria-hidden="true">
-        <span class="scanline block h-full w-1/4 bg-cobalt" />
+        <span class="scanline block h-full w-1/4 bg-accent" />
       </span>
     </div>
     <p id="url-help" class="mt-2 min-h-6 text-[13px]" :class="message ? 'font-medium text-fail' : 'text-ink-soft'" role="status">

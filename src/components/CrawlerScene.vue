@@ -29,7 +29,7 @@ const blocks = computed(() =>
 )
 
 /** 讀取紀錄：最多 4 行，最新在最下面 */
-type Line = { key: string; tone: 'dim' | 'ink' | 'pass' | 'warn' | 'fail' | 'cobalt'; mark: string; text: string; tail?: string }
+type Line = { key: string; tone: 'dim' | 'ink' | 'pass' | 'warn' | 'fail' | 'accent'; mark: string; text: string; tail?: string }
 const lines = computed<Line[]>(() => {
   const host = (() => {
     try {
@@ -43,7 +43,7 @@ const lines = computed<Line[]>(() => {
       return [
         { key: 'i1', tone: 'dim', mark: '·', text: '會讀：網頁 HTML、robots.txt、sitemap、llms.txt' },
         { key: 'i2', tone: 'dim', mark: '·', text: '不執行 JavaScript，跟多數 AI 爬蟲一樣' },
-        { key: 'i3', tone: 'cobalt', mark: '›', text: '等你貼上網址', tail: 'caret' },
+        { key: 'i3', tone: 'accent', mark: '›', text: '等你貼上網址', tail: 'caret' },
       ]
     case 'checking':
       return [
@@ -68,7 +68,7 @@ const lines = computed<Line[]>(() => {
       if (store.phase === 'done') {
         return [
           ...recent.slice(-2),
-          { key: 'score', tone: 'cobalt', mark: '=', text: `${report.score}／100　${scoreLevel(report.score).text}` },
+          { key: 'score', tone: 'accent', mark: '=', text: `${report.score}／100　${scoreLevel(report.score).text}` },
         ]
       }
       return recent
@@ -126,7 +126,7 @@ watch(
 </script>
 
 <template>
-  <figure class="scene-frame rounded-[18px] bg-ink p-2.5 pb-0" :style="{ width: `${W + 20}px` }">
+  <figure class="scene-frame rounded-frame bg-ink p-2.5 pb-0" :style="{ width: `${W + 20}px` }">
     <figcaption class="flex items-center gap-2.5 px-2 pb-2.5 pt-1 text-[12px] text-white/70">
       <span class="scene-pulse size-2 rounded-full" :class="`is-${store.phase}`" aria-hidden="true" />
       <span class="font-bold text-white">AI 爬蟲視角</span>
@@ -143,7 +143,7 @@ watch(
       </button>
     </figcaption>
 
-    <div class="relative overflow-hidden rounded-[10px]" aria-hidden="true">
+    <div class="relative overflow-hidden rounded-[16px]" aria-hidden="true">
       <svg class="block" :width="W" :height="H" :viewBox="`0 0 ${SCENE.width} ${SCENE.height}`">
         <rect x="0" y="0" :width="SCENE.width" :height="SCENE.height" class="fill-surface" />
         <path :d="`M0 32.5H${SCENE.width}`" class="stroke-line" />
@@ -176,14 +176,14 @@ watch(
 
 <style scoped>
 .scene-frame {
-  box-shadow: 0 2px 4px rgba(20, 33, 61, 0.12), 0 32px 64px -28px rgba(20, 33, 61, 0.55);
+  box-shadow: 0 2px 4px rgba(11, 40, 51, 0.1), 0 32px 64px -32px rgba(11, 40, 51, 0.45);
 }
-.block-item rect { fill: var(--color-canvas); stroke: transparent; transition: fill 0.35s, stroke 0.35s; }
+.block-item rect { fill: var(--color-subtle); stroke: transparent; transition: fill 0.35s, stroke 0.35s; }
 .block-item text { fill: var(--color-ink-soft); font-size: 10px; transition: fill 0.35s; }
 .block-item .symbol { font-size: 11px; font-weight: 800; }
 .pass rect { fill: var(--color-pass-bg); stroke: var(--color-pass); }
 .pass text { fill: var(--color-pass); }
-.warn rect { fill: var(--color-warn-bg); stroke: #d9a23a; }
+.warn rect { fill: var(--color-warn-bg); stroke: var(--color-warn-mark); }
 .warn text { fill: var(--color-warn); }
 .fail rect { fill: var(--color-fail-bg); stroke: var(--color-fail); stroke-dasharray: 3 3; }
 .fail text { fill: var(--color-fail); }
@@ -192,13 +192,13 @@ watch(
 /* 深色底上的狀態色：提高亮度，對比 ≥ 4.5:1 */
 .tone-dim { color: rgb(255 255 255 / 0.58); }
 .tone-ink { color: #fff; }
-.tone-cobalt { color: #9fb0ff; font-weight: 700; }
+.tone-accent { color: #7fd6e0; font-weight: 700; }
 .tone-pass { color: #6fd6a4; }
 .tone-warn { color: #f4c76a; }
 .tone-fail { color: #ff8f85; }
 
 .scene-pulse { background: rgb(255 255 255 / 0.4); }
-.scene-pulse.is-checking, .scene-pulse.is-revealing { background: #9fb0ff; animation: pulse 1s ease-in-out infinite; }
+.scene-pulse.is-checking, .scene-pulse.is-revealing { background: #7fd6e0; animation: pulse 1s ease-in-out infinite; }
 .scene-pulse.is-done { background: #6fd6a4; }
 .scene-pulse.is-error { background: #ff8f85; }
 @keyframes pulse { 50% { opacity: 0.35; } }
@@ -208,7 +208,7 @@ watch(
 
 .scene-sweep {
   position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(to bottom, transparent 0%, rgb(47 75 219 / 0.10) 70%, rgb(47 75 219 / 0.55) 100%);
+  background: linear-gradient(to bottom, transparent 0%, rgb(50 184 198 / 0.10) 70%, rgb(50 184 198 / 0.55) 100%);
   height: 38%;
   animation: sweep 1.6s cubic-bezier(.45,0,.2,1) infinite;
 }

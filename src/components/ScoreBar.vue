@@ -6,7 +6,7 @@ import { STATUS_TEXT } from '../lib/report'
 import StatusBadge from './StatusBadge.vue'
 
 const props = defineProps<{ checks: CheckResult[] }>()
-const color = { pass: 'bg-pass', warn: 'bg-[#d9a23a]', fail: 'bg-fail' }
+const color = { pass: 'bg-pass', warn: 'bg-warn-mark', fail: 'bg-fail' }
 
 const tipId = useId()
 const segments = useTemplateRef<HTMLButtonElement[]>('segments')
@@ -48,7 +48,7 @@ function onKeydown(e: KeyboardEvent, i: number) {
         :key="c.id"
         ref="segments"
         type="button"
-        class="group h-6 min-w-0 basis-0 px-px focus-visible:outline-offset-0"
+        class="group h-6 min-w-0 basis-0 px-[1.5px] first:pl-0 last:pr-0 focus-visible:outline-offset-0"
         :style="{ flexGrow: c.weight }"
         :tabindex="i === tabStop ? 0 : -1"
         :aria-label="`${c.label}：${STATUS_TEXT[c.status]}，${c.score}／${c.weight} 分`"
@@ -60,7 +60,7 @@ function onKeydown(e: KeyboardEvent, i: number) {
         @keydown="onKeydown($event, i)"
       >
         <span
-          class="block h-3 transition-transform group-first:rounded-l-sm group-last:rounded-r-sm"
+          class="block h-3 transition-transform rounded-[2px] group-first:rounded-l-full group-last:rounded-r-full"
           :class="[color[c.status], active === i && 'scale-y-150']"
         />
       </button>

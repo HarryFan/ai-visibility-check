@@ -21,14 +21,14 @@ const items = computed(() =>
 
 <template>
   <section class="overflow-hidden rounded-lg border border-line bg-surface">
-    <div class="flex items-center gap-3 border-b border-line bg-canvas/60 px-4 py-2.5">
+    <div class="flex items-center gap-3 border-b border-line bg-subtle px-4 py-2.5">
       <BrowserDots />
       <span class="min-w-0 flex-1 truncate text-[13px] text-ink-soft">{{ store.url }}</span>
       <span class="num text-[13px] text-ink-soft">{{ seconds }} 秒</span>
     </div>
     <div class="p-4 sm:p-6">
       <!-- 只朗讀階段變化；秒數每秒更新，不放進朗讀區 -->
-      <h2 class="mb-1 text-[20px] font-bold leading-snug" aria-live="polite">
+      <h2 class="mb-1 font-serif text-[26px] font-medium leading-snug" aria-live="polite">
         {{ store.phase === 'checking' ? '正在讀取網站…' : '整理檢查結果…' }}
       </h2>
       <p class="mb-5 text-[13px] text-ink-soft">讀取網頁、robots.txt、llms.txt 與網站地圖，通常 5～15 秒。</p>

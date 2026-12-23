@@ -48,12 +48,12 @@ watch(
 
 <template>
   <div class="min-h-dvh">
-    <header class="no-print border-b border-line bg-surface">
+    <header class="no-print border-b border-line">
       <div class="mx-auto flex h-14 max-w-6xl items-center gap-3 px-page short:h-11">
         <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
-          <rect x="1" y="3" width="20" height="16" rx="3" fill="none" stroke="#14213d" stroke-width="1.8" />
-          <path d="M1 8h20" stroke="#14213d" stroke-width="1.8" />
-          <circle cx="11" cy="13.5" r="2.6" fill="#2f4bdb" />
+          <rect x="1" y="3" width="20" height="16" rx="3" fill="none" stroke="#0b2833" stroke-width="1.8" />
+          <path d="M1 8h20" stroke="#0b2833" stroke-width="1.8" />
+          <circle cx="11" cy="13.5" r="2.6" fill="#016a71" />
         </svg>
         <span class="text-[15px] font-bold">AI 看得到你嗎？</span>
         <span class="hidden text-[13px] text-ink-soft sm:inline">網站 AI 搜尋能見度健檢</span>
@@ -67,8 +67,8 @@ watch(
       >
         <div>
           <h1
-            class="font-extrabold leading-[1.08] tracking-[-0.02em]"
-            :class="showScene ? 'text-[clamp(44px,4.6vw,60px)]' : 'text-[30px] sm:text-[40px]'"
+            class="font-serif font-medium leading-[1.12]"
+            :class="showScene ? 'text-[clamp(46px,4.9vw,66px)]' : 'text-[36px] sm:text-[48px]'"
           >AI 看得到你嗎？</h1>
           <p class="mt-4 max-w-[60ch] text-[16px] leading-relaxed text-ink-soft" :class="showScene && 'text-[17px]'">
             貼上網址，一分鐘看懂 ChatGPT、Gemini、Perplexity 這類 AI 搜尋讀不讀得懂你的網站，以及先改哪三件事。
@@ -85,13 +85,13 @@ watch(
         <ReportView v-else-if="store.phase === 'done' && store.report" />
 
         <!-- 還沒檢查時：說明會檢查什麼 -->
-        <section v-else class="no-print rounded-lg border border-line bg-surface p-5 sm:p-6">
-          <h2 class="text-[17px] font-bold">會檢查這 {{ CHECK_ORDER.length }} 項</h2>
+        <section v-else class="no-print rounded-frame bg-subtle px-5 py-7 sm:px-8 sm:py-9">
+          <h2 class="font-serif text-[26px] font-medium leading-snug">會檢查這 {{ CHECK_ORDER.length }} 項</h2>
           <p class="mt-1 text-[14px] text-ink-soft">只讀你輸入的那一頁與公開的設定檔，不需要登入，也不用裝任何東西。</p>
-          <div class="mt-5 grid gap-6 sm:grid-cols-3">
+          <div class="mt-7 grid gap-8 sm:grid-cols-3">
             <div v-for="g in groups" :key="g.title">
-              <h3 class="border-b border-line pb-2 text-[14px] font-bold">{{ g.title }}</h3>
-              <ul class="mt-2 space-y-1.5 text-[14px] text-ink-soft">
+              <h3 class="border-b border-line-strong pb-2.5 font-serif text-[18px] font-medium">{{ g.title }}</h3>
+              <ul class="mt-3 space-y-2 text-[14px] text-ink-soft">
                 <li v-for="id in g.ids" :key="id">{{ CHECK_LABELS[id] }}</li>
               </ul>
             </div>
@@ -100,7 +100,7 @@ watch(
       </div>
     </main>
 
-    <footer class="no-print border-t border-line bg-surface">
+    <footer class="no-print border-t border-line">
       <div class="mx-auto max-w-6xl px-page pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-[13px] leading-relaxed text-ink-soft">
         <p>只檢查你輸入的那一頁與 robots.txt、llms.txt、sitemap 等公開檔案；不存網址、不存結果、不需要登入。</p>
         <p class="mt-1">檢查結果是規則判斷，不代表 AI 一定會推薦或不推薦你。© 2026 范綱栓，保留所有權利。</p>

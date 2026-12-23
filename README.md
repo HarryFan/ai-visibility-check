@@ -82,7 +82,7 @@ AI 爬蟲有沒有被擋（robots.txt，分「搜尋用」與「訓練用」爬�
 
 ## 介面為什麼這樣安排
 
-設計規範寫在 [DESIGN.md](DESIGN.md)（格式參考 [DesignMD](https://designmd.me/)），顏色、字級、間距、元件都從這裡來。
+設計規範寫在 [DESIGN.md](DESIGN.md)（格式參考 [DesignMD](https://designmd.me/)，視覺語言參考 [awesome-design-md](https://github.com/VoltAgent/awesome-design-md)），顏色、字級、間距、元件都從這裡來。
 
 - **一個畫面、一條路**：使用者只要做一件事（貼網址），所以首頁只有一個輸入框，不做選單、不做登入。結果直接出現在同一頁下方，不換頁。
 - **輸入框做成瀏覽器網址列**：老闆一看就知道要貼什麼；檢查完，同一條網址列變成報告抬頭，提醒「這是 AI 讀到的樣子」。
