@@ -92,3 +92,19 @@ describe('網站語系', () => {
     expect(lang('en', ja).found).toContain('內容看起來是日文')
   })
 })
+
+describe('網頁標題', () => {
+  const title = (html: string) =>
+    analyze({ inputUrl: 'x', finalUrl: 'https://a.example/', html, robots: null, llms: null, sitemapUrl: null })
+      .checks.find((c) => c.id === 'title')!
+  const icon = '<svg><title>購物車圖示說明文字</title></svg>'
+
+  it('SVG 圖示裡的 <title> 不算網頁標題', () => {
+    expect(title(`<html><head></head><body>${icon}</body></html>`).status).toBe('fail')
+  })
+
+  it('SVG 排在前面時，仍然讀到真正的網頁標題', () => {
+    const r = title(`<html>${icon}<head><title>小島咖啡的手沖咖啡豆</title></head><body></body></html>`)
+    expect(r).toMatchObject({ status: 'pass', found: expect.stringContaining('小島咖啡') })
+  })
+})

@@ -51,7 +51,9 @@ function visibleText(root: HTMLElement): string {
 }
 
 function checkTitle(root: HTMLElement) {
-  const title = (root.querySelector('title')?.textContent || '').replace(/\s+/g, ' ').trim()
+  // SVG 圖示裡的 <title> 是圖片說明，不是網頁標題
+  const el = root.querySelectorAll('title').find((t) => !t.closest('svg'))
+  const title = (el?.textContent || '').replace(/\s+/g, ' ').trim()
   if (!title) return result('title', 'fail', '找不到 <title>')
   const n = len(title)
   if (n < 8) return result('title', 'warn', `「${clip(title)}」只有 ${n} 個字，太短`)
