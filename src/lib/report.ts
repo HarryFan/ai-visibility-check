@@ -9,6 +9,9 @@ export function scoreLevel(score: number) {
   return { text: 'AI 很可能看不懂你的網站', tone: 'bad' as const }
 }
 
+/** 外部網站的內容可能含換行，要併成一行，才不會在報告裡插入標題或弄斷表格 */
+const oneLine = (s: string) => s.replace(/\s*[\r\n]\s*/g, ' ')
+
 /** 匯出成 Markdown，方便貼給接案工程師（LINE、Email 都能貼） */
 export function toMarkdown(r: Report): string {
   const lines: string[] = []
@@ -23,7 +26,7 @@ export function toMarkdown(r: Report): string {
     const c = r.checks.find((x) => x.id === id)!
     lines.push('')
     lines.push(`### ${i + 1}. ${c.label}（${STATUS_TEXT[c.status]}）`)
-    lines.push(`- 看到的狀況：${c.found}`)
+    lines.push(`- 看到的狀況：${oneLine(c.found)}`)
     lines.push(`- 為什麼重要：${ADVICE[id].why}`)
     lines.push('- 給工程師：')
     lines.push('```')
@@ -36,7 +39,7 @@ export function toMarkdown(r: Report): string {
   lines.push('| 項目 | 結果 | 看到的狀況 |')
   lines.push('| --- | --- | --- |')
   for (const c of r.checks) {
-    lines.push(`| ${c.label} | ${STATUS_TEXT[c.status]} | ${c.found.replace(/\|/g, '｜').replace(/\s*\n\s*/g, ' ')} |`)
+    lines.push(`| ${c.label} | ${STATUS_TEXT[c.status]} | ${oneLine(c.found).replace(/\|/g, '｜')} |`)
   }
   return lines.join('\n')
 }
