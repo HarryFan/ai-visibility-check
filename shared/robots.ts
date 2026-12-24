@@ -9,6 +9,9 @@ export interface AiBot {
 }
 
 export const AI_BOTS: AiBot[] = [
+  // Google、Bing 的 AI 回答取自一般搜尋的索引，擋了搜尋爬蟲就讀不到內容
+  { name: 'Googlebot', owner: 'Google 搜尋與 AI 摘要', kind: 'search' },
+  { name: 'Bingbot', owner: 'Bing 搜尋與 Copilot', kind: 'search' },
   { name: 'OAI-SearchBot', owner: 'ChatGPT 搜尋', kind: 'search' },
   { name: 'PerplexityBot', owner: 'Perplexity', kind: 'search' },
   { name: 'Claude-SearchBot', owner: 'Claude 搜尋', kind: 'search' },

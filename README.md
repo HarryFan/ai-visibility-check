@@ -32,7 +32,7 @@ npx netlify dev
 ### 其他指令
 
 ```bash
-npm test            # 111 個測試
+npm test            # 144 個測試
 npm run typecheck   # 只做型別檢查
 npm run build       # 型別檢查＋打包到 dist/
 ```
@@ -71,7 +71,7 @@ npm run build       # 型別檢查＋打包到 dist/
 
 ### 11 項檢查
 
-AI 爬蟲有沒有被擋（robots.txt，分「搜尋用」與「訓練用」爬蟲）、不靠 JavaScript 看得到的文字量、網頁標題、網頁描述、JSON-LD 結構化資料、網站語系（中文內容卻標成英文會抓出來）、H1／H2 標題階層、canonical、Open Graph、sitemap、llms.txt。
+AI 爬蟲有沒有被擋（robots.txt，分「搜尋用」與「訓練用」爬蟲；網頁設了 `noindex` 也算擋）、不靠 JavaScript 看得到的文字量、網頁標題、網頁描述、JSON-LD 結構化資料、網站語系（中文內容卻標成英文會抓出來）、H1／H2 標題階層、canonical、Open Graph、sitemap、llms.txt。
 
 ### 示範資料（Mock）
 
@@ -124,7 +124,7 @@ server/                  只在後端執行
   analyzeWithLimit.ts    分析限時 3 秒，擋下故意做壞的 HTML
   rateLimit.ts           程式層限流（第二道）
 netlify/functions/check.ts   POST /api/check，平台層限流（第一道）
-tests/                   Vitest，111 個測試（含狀態管理）
+tests/                   Vitest，144 個測試（含狀態管理）
 ```
 
 **為什麼一定要有後端**：瀏覽器不能直接讀別人的網站（CORS 會擋），所以抓網頁一定要經過伺服器。
@@ -199,6 +199,7 @@ tests/                   Vitest，111 個測試（含狀態管理）
 - 只檢查輸入的那一頁，不爬整站（輸入文章網址就檢查那篇文章）。
 - 頁面編碼假設 UTF-8（Big5 舊網站的中文可能讀成亂碼）。
 - robots.txt 解析是簡化版，只判斷爬蟲能不能讀網站首頁（`/`）；輸入內頁時，只擋該路徑的規則不會被抓出來。
+- `noindex` 只看網頁裡的 `<meta>`，不看 `X-Robots-Tag` 回應標頭。
 - 程式層限流存在函式記憶體裡，不同函式實例不共用；主要靠 Netlify 平台層限流。
 - 分數是規則判斷，不代表 AI 一定會推薦或不推薦這個網站。
 

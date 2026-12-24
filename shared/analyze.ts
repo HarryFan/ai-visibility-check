@@ -194,7 +194,21 @@ function checkNoJsText(root: HTMLElement, text: string) {
   return result('noJsText', 'pass', `不執行 JavaScript 看得到約 ${n} 個字`)
 }
 
-function checkRobots(input: AnalyzeInput) {
+/** 哪些 meta 要求不要收錄這一頁；name="robots" 對所有爬蟲有效，也可以指名單一爬蟲。none 等於 noindex, nofollow */
+function noindexTargets(root: HTMLElement): string[] {
+  const names = ['robots', ...AI_BOTS.filter((b) => b.kind === 'search').map((b) => b.name.toLowerCase())]
+  const hits = root
+    .querySelectorAll('meta')
+    .filter((m) => (m.getAttribute('content') || '').toLowerCase().split(',').some((v) => ['noindex', 'none'].includes(v.trim())))
+    .map((m) => (m.getAttribute('name') || '').trim().toLowerCase())
+  return names.filter((n) => hits.includes(n))
+}
+
+function checkRobots(root: HTMLElement, input: AnalyzeInput) {
+  const noindex = noindexTargets(root)
+  if (noindex.length) {
+    return result('robots', 'fail', `網頁設了 noindex（${noindex.map((n) => `meta name="${n}"`).join('、')}），要求搜尋引擎不要收錄這一頁`)
+  }
   const r = input.robots
   if (!r || r.status === 404 || r.status === 410) {
     return result('robots', 'pass', '沒有 robots.txt，代表沒擋任何爬蟲（建議還是加一份）')
@@ -211,7 +225,7 @@ function checkRobots(input: AnalyzeInput) {
   if (blocked.length) {
     return result('robots', 'warn', `只擋訓練用爬蟲：${blocked.map((b) => b.name).join('、')}，AI 搜尋不受影響`)
   }
-  return result('robots', 'pass', '主要 AI 爬蟲都沒有被擋')
+  return result('robots', 'pass', '主要的搜尋與 AI 爬蟲都沒有被擋')
 }
 
 function checkSitemap(input: AnalyzeInput) {
@@ -258,7 +272,7 @@ export function analyze(input: AnalyzeInput): Report {
   const text = visibleText(root)
 
   const checks: CheckResult[] = [
-    checkRobots(input),
+    checkRobots(root, input),
     checkNoJsText(root, text),
     checkTitle(root),
     checkDescription(root),

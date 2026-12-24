@@ -1,6 +1,6 @@
 # 規格書：AI 看得到你嗎？
 
-網站 AI 搜尋能見度健檢，MVP（v0.1.0）。最後核對：2026-12-21。
+網站 AI 搜尋能見度健檢，MVP（v0.1.0）。最後核對：2026-12-24。
 
 本文件描述系統**現在的行為**，數值取自程式碼。已知問題與還沒決定的事集中在第 10、11 節，不混在規格裡。
 
@@ -147,7 +147,7 @@
 
 | id | 配分 | 影響 | 通過 | 建議改善 | 未通過 |
 | --- | --- | --- | --- | --- | --- |
-| `robots` | 15 | 高 | 沒擋 AI 爬蟲，或檔案不存在（404、410） | 只擋訓練用爬蟲；讀取失敗；其他 4xx、5xx；內容是網頁 | 擋了任一搜尋用爬蟲 |
+| `robots` | 15 | 高 | 沒擋爬蟲，或檔案不存在（404、410） | 只擋訓練用爬蟲；讀取失敗；其他 4xx、5xx；內容是網頁 | 擋了任一搜尋用爬蟲，或網頁設了 `noindex`（見 4.4） |
 | `noJsText` | 15 | 高 | 300 字以上 | 80–299 字 | 少於 80 字 |
 | `title` | 10 | 高 | 8–60 字 | 太短或太長 | 沒有 |
 | `description` | 10 | 高 | 30–160 字 | 太短或太長 | 沒有 |
@@ -158,6 +158,8 @@
 | `openGraph` | 6 | 低 | `og:title`、`og:description`、`og:image` 都有 | 缺一或兩個 | 三個都沒有 |
 | `sitemap` | 6 | 低 | 找到可用的 sitemap | 宣告的失效，但在常見位置找到；或宣告的讀取失敗，無法判斷 | 都找不到可用的 sitemap |
 | `llmsTxt` | 6 | 低 | `/llms.txt` 回應 200 且不是網頁 | 其他所有情況 | 不會出現 |
+
+`title` 不計入 `<svg>` 裡的 `<title>`，那是圖示說明。
 
 `noJsText` 計算 `<body>` 的文字，排除 `script`、`style`、`noscript`、`template`、`svg`，連續空白算一個字。
 
@@ -186,11 +188,11 @@
 - **中文**：不是日文、漢字超過 50 個，且不少於英文字母數的三分之一。
 - **繁簡**：比對兩組各 43 個常用字，出現次數多的一方為準。
 
-### 4.4 robots.txt
+### 4.4 robots.txt 與 noindex
 
 | 用途 | 爬蟲 |
 | --- | --- |
-| 搜尋 | `OAI-SearchBot`、`PerplexityBot`、`Claude-SearchBot` |
+| 搜尋 | `Googlebot`、`Bingbot`、`OAI-SearchBot`、`PerplexityBot`、`Claude-SearchBot` |
 | 訓練 | `GPTBot`、`ClaudeBot`、`Google-Extended` |
 
 只判斷「網站首頁（`/`）能不能讀」，輸入內頁時也一樣，不是完整的 robots.txt 解析器：
@@ -198,6 +200,10 @@
 - 有指名該爬蟲的群組時只看那些群組，否則看 `*`。名稱不分大小寫，須完全相同。
 - 群組內有 `Disallow: /` 或 `Disallow: /*`，且沒有 `Allow: /`，就算被擋。
 - 其他路徑規則一律忽略。
+
+`Googlebot` 與 `Bingbot` 列為搜尋用，因為 Google 與 Bing 的 AI 回答取自一般搜尋的索引。
+
+`noindex` 看的是輸入的那一頁，而且先於 robots.txt 判斷：`<meta>` 的 `name` 是 `robots` 或任一搜尋用爬蟲，且 `content` 以逗號分隔後含有 `noindex` 或 `none`，就是未通過。不分大小寫。
 
 ### 4.5 sitemap
 
@@ -303,15 +309,16 @@ shared/analyze（純函式，示範模式由前端直接呼叫）
 
 ## 9. 驗收與測試對照
 
-2026-12-23 執行：111 個測試全部通過，型別檢查與打包成功。
+2026-12-24 執行：144 個測試全部通過，型別檢查與打包成功。
 
 | 規格 | 自動測試 | 缺口 |
 | --- | --- | --- |
 | 4 檢查規則 | `analyze.test.ts`、`robots.test.ts` | — |
-| 4.5 sitemap、6 抓取流程 | `handler.test.ts`（假的抓取器） | 真實連線的時限、截斷、轉址上限 |
+| 4.5 sitemap、6 抓取流程 | `handler.test.ts`（假的抓取器） | 真實連線的時限、截斷 |
 | 6 分析時限 | `complexHtml.test.ts` | 部署環境的實際速度 |
 | 5 API | `handler.test.ts`、`complexHtml.test.ts`；前端對錯誤回應的判斷在 `store.test.ts` | 後端 502、504 回應 |
-| S1–S5 SSRF | `ssrf.test.ts`、`handler.test.ts` | 轉址到內網的完整流程 |
+| S1–S5 SSRF | `ssrf.test.ts`、`handler.test.ts`；連線時檢查 IP、轉址後重新檢查在 `safeFetch.test.ts`（假的 DNS 與本機伺服器） | HTTPS 連線、部署環境的實際連線 |
+| S7 CSP | `csp.test.ts`（只驗 `netlify.toml` 的設定） | 部署後的標頭與瀏覽器實際效果 |
 | S8 限流 | `rateLimit.test.ts`、`handler.test.ts` | 平台層要部署後才能驗證 |
 | F3 匯出 | `report.test.ts` | 剪貼簿與列印 |
 | 狀態、F4 錯誤與重試 | `store.test.ts`（假的 fetch 與計時器） | 畫面本身 |
@@ -330,6 +337,7 @@ shared/analyze（純函式，示範模式由前端直接呼叫）
 | K7 | 輸入 `example.com:8080` 會提示「只支援 http／https」，原因不對 | 提示誤導 | 已重現 |
 | K8 | 網頁轉址的 `Location` 格式錯誤時，回 500 而不是可理解的錯誤 | 錯誤訊息不清楚 | 程式碼 |
 | K10 | Big5 網站的中文會變成亂碼 | 字數與語系誤判 | 程式碼 |
+| K11 | 用 `X-Robots-Tag` 回應標頭設定的 `noindex` 抓不到 | 漏判，多給 15 分 | 程式碼 |
 
 ### 文件與程式不一致
 

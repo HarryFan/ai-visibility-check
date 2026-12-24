@@ -108,3 +108,47 @@ describe('網頁標題', () => {
     expect(r).toMatchObject({ status: 'pass', found: expect.stringContaining('小島咖啡') })
   })
 })
+
+describe('爬蟲與收錄', () => {
+  const good = DEMO_SITES.find((s) => s.id === 'good')!.input
+  const robots = (body: string, head = '') =>
+    analyze({ ...good, html: good.html.replace('</head>', `${head}</head>`), robots: { status: 200, contentType: 'text/plain', body } })
+      .checks.find((c) => c.id === 'robots')!
+  const open = 'User-agent: *\nAllow: /'
+
+  it.each(['Googlebot', 'Bingbot', 'OAI-SearchBot', 'PerplexityBot', 'Claude-SearchBot'])('擋了搜尋用的 %s 就算未通過', (bot) => {
+    expect(robots(`User-agent: ${bot}\nDisallow: /`)).toMatchObject({ status: 'fail', score: 0, found: expect.stringContaining(bot) })
+  })
+
+  it.each(['GPTBot', 'ClaudeBot', 'Google-Extended'])('只擋訓練用的 %s 是建議改善', (bot) => {
+    expect(robots(`User-agent: ${bot}\nDisallow: /`).status).toBe('warn')
+  })
+
+  it.each([
+    ['robots', 'noindex, nofollow'],
+    ['ROBOTS', 'NOFOLLOW,NOINDEX'],
+    ['robots', 'none'],
+    ['googlebot', 'noindex'],
+    ['bingbot', 'noindex'],
+  ])('<meta name="%s" content="%s"> 算未通過', (name, content) => {
+    const r = robots(open, `<meta name="${name}" content="${content}">`)
+    expect(r).toMatchObject({ status: 'fail', score: 0, found: expect.stringContaining('noindex') })
+  })
+
+  it('前面有允許收錄的 meta，後面的 noindex 仍然抓得到', () => {
+    expect(robots(open, '<meta name="robots" content="index"><meta name="robots" content="noindex">').status).toBe('fail')
+  })
+
+  it('沒有 robots.txt 時也要檢查 noindex', () => {
+    const r = analyze({ ...good, robots: null, html: good.html.replace('</head>', '<meta name="robots" content="noindex"></head>') })
+    expect(status(r, 'robots')).toBe('fail')
+  })
+
+  it.each([
+    ['robots', 'index, follow, max-image-preview:large'],
+    ['robots', 'noimageindex'],
+    ['description', 'noindex'],
+  ])('<meta name="%s" content="%s"> 不會誤判', (name, content) => {
+    expect(robots(open, `<meta name="${name}" content="${content}">`).status).toBe('pass')
+  })
+})

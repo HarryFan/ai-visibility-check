@@ -12,18 +12,30 @@ export interface Advice {
 
 export const ADVICE: Record<CheckId, Advice> = {
   robots: {
-    short: '把 robots.txt 裡擋住 AI 爬蟲的「Disallow: /」刪掉。',
-    why: 'robots.txt 是網站給爬蟲的「門禁表」。如果把 ChatGPT、Perplexity 的搜尋爬蟲擋在門外，AI 搜尋就讀不到你的網站，也不會推薦你。',
+    short: '刪掉 robots.txt 裡擋住爬蟲的「Disallow: /」，網頁也不要設 noindex。',
+    why: 'robots.txt 是網站給爬蟲的「門禁表」。如果把 ChatGPT、Perplexity 的搜尋爬蟲擋在門外，AI 搜尋就很難讀到你的網站。Google 和 Bing 的 AI 回答取自一般搜尋的索引，所以擋了 Googlebot、Bingbot，或在網頁設了 noindex（要求不要收錄），它們的 AI 回答也很難用到你的內容。',
     wordpress: [
       '到「設定 → 閱讀」，確認沒有勾選「阻擋搜尋引擎索引這個網站」。',
+      '如果只有這一頁被設成 noindex：用 Yoast SEO 或 Rank Math 編輯這一頁，在「進階」設定裡允許搜尋引擎收錄。',
       '如果用 Yoast SEO：到「Yoast SEO → 工具 → 檔案編輯器」打開 robots.txt。',
-      '刪掉針對 OAI-SearchBot、PerplexityBot 的「Disallow: /」那幾行。',
+      '刪掉針對 Googlebot、Bingbot、OAI-SearchBot、PerplexityBot、Claude-SearchBot 的「Disallow: /」那幾行。',
     ],
-    engineer: `# robots.txt：允許 AI 搜尋爬蟲
+    engineer: `# 1. 網頁 <head> 裡如果有這行，刪掉：<meta name="robots" content="noindex">
+
+# 2. robots.txt：允許搜尋與 AI 搜尋爬蟲
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
 User-agent: OAI-SearchBot
 Allow: /
 
 User-agent: PerplexityBot
+Allow: /
+
+User-agent: Claude-SearchBot
 Allow: /
 
 User-agent: *
