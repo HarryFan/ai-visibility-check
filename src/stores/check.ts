@@ -16,8 +16,6 @@ interface State {
   /** 這次是示範資料還是真的檢查 */
   source: 'live' | 'demo' | null
   lastDemoId: string | null
-  /** 模擬失敗示範：第一次失敗、重試成功 */
-  failDemoAttempts: number
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -32,7 +30,6 @@ export const useCheckStore = defineStore('check', {
     revealed: 0,
     source: null,
     lastDemoId: null,
-    failDemoAttempts: 0,
   }),
 
   getters: {
@@ -73,7 +70,8 @@ export const useCheckStore = defineStore('check', {
       }
     },
 
-    async runDemo(id: string) {
+    /** isRetry：從「再試一次」進來。模擬逾時只有這時才成功 */
+    async runDemo(id: string, isRetry = false) {
       if (this.busy) return
       this.source = 'demo'
       this.lastDemoId = id
@@ -82,16 +80,15 @@ export const useCheckStore = defineStore('check', {
       this.phase = 'checking'
 
       if (id === 'fail') {
-        this.url = 'https://slow-site.example/'
+        const site = DEMO_SITES[1]
+        this.url = site.input.inputUrl
         await sleep(1500)
-        this.failDemoAttempts++
-        if (this.failDemoAttempts % 2 === 1) {
+        if (!isRetry) {
           this.error = new ClientError('TIMEOUT', '網站太久沒有回應（模擬）。按「再試一次」會成功。')
           this.phase = 'error'
           return
         }
-        const site = DEMO_SITES[1]
-        await this.reveal(analyze({ ...site.input, inputUrl: this.url, finalUrl: this.url, demo: true }))
+        await this.reveal(analyze({ ...site.input, demo: true }))
         return
       }
 
@@ -103,7 +100,7 @@ export const useCheckStore = defineStore('check', {
     },
 
     retry() {
-      if (this.source === 'demo' && this.lastDemoId) return this.runDemo(this.lastDemoId)
+      if (this.source === 'demo' && this.lastDemoId) return this.runDemo(this.lastDemoId, true)
       if (this.url) return this.runLive(this.url)
     },
 

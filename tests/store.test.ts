@@ -108,6 +108,36 @@ describe('check store', () => {
     expect(store.report?.demo).toBe(true)
   })
 
+  it('模擬逾時示範：沒重試就改點別的，再點一次仍然先逾時', async () => {
+    const store = useCheckStore()
+    const demo = async (id: string) => {
+      const run = store.runDemo(id)
+      await settle()
+      await run
+    }
+    await demo('fail')
+    await demo('good')
+    expect(store.phase).toBe('done')
+    await demo('fail')
+    expect(store.error?.code).toBe('TIMEOUT')
+    await demo('fail')
+    expect(store.error?.code).toBe('TIMEOUT')
+  })
+
+  it('模擬逾時示範：重試後是木頭工作室的報告，網址跟逾時的一樣', async () => {
+    const store = useCheckStore()
+    const first = store.runDemo('fail')
+    await settle()
+    await first
+    const { url } = store
+    const retry = store.retry()
+    await settle()
+    await retry
+    expect(store.report?.score).toBe(report.score)
+    expect(store.report?.inputUrl).toBe(url)
+    expect(store.url).toBe(url)
+  })
+
   it('換一個網址：回到初始狀態', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => json(report)))
     const store = useCheckStore()
